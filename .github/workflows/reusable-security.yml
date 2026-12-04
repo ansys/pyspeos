@@ -31,7 +31,6 @@ jobs:
           token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
           dev-mode: ${{ github.ref != 'refs/heads/main' }}
           extra-targets: graphics,jupyter
-          hide-log: false # TEMPORARY: expose detected findings while debugging this workflow
 
   check-actions-security:
     name: Check GitHub Actions security
