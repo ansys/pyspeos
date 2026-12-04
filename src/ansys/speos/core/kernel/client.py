@@ -184,6 +184,11 @@ class SpeosClient:
         The file to output the log, if requested. By default, ``None``.
     speos_install_path : Optional[str, Path]
         location of Speos rpc executable
+    server_process : subprocess.Popen, optional
+        Process handle of a locally started Speos RPC server. When provided,
+        :func:`SpeosClient.close <ansys.speos.core.kernel.client.SpeosClient.close >`
+        waits for this process to exit and kills it if it does not stop in time.
+        By default, ``None``.
     """
 
     def __init__(
@@ -195,10 +200,12 @@ class SpeosClient:
         logging_level: Optional[int] = logging.INFO,
         logging_file: Optional[Union[Path, str]] = None,
         speos_install_path: Optional[Union[Path, str]] = None,
+        server_process: Optional[subprocess.Popen] = None,
     ):
         """Initialize the ``SpeosClient`` object."""
         self._closed = False
         self._remote_instance = remote_instance
+        self._server_process = server_process
         if speos_install_path:
             speos_install_path = retrieve_speos_install_dir(speos_install_path, version)
             if os.name == "nt":
@@ -598,8 +605,26 @@ List[ansys.speos.core.kernel.face.FaceLink]]
         wait_time = 0
         if self._remote_instance:
             self._remote_instance.delete()
+            self._channel.close()
+        elif self._server_process is not None and self.__speos_exec:
+            target = self.target()
+            # Disconnect before asking the server to stop so that no client
+            # connection is active while the server shuts down.
+            self._channel.close()
+            if self._server_process.poll() is None:
+                self.__close_local_speos_rpc_server(target)
+                try:
+                    self._server_process.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    LOGGER.warning("Speos RPC server did not stop within 15 seconds, killing it.")
+                    self._server_process.kill()
+                    self._server_process.wait()
+            if self._server_process.returncode != 0:
+                LOGGER.warning(
+                    f"Speos RPC server exited with code {self._server_process.returncode:#x}."
+                )
         elif self.__speos_exec:
-            self.__close_local_speos_rpc_server()
+            self.__close_local_speos_rpc_server(self.target())
             healthy = True
             while healthy and wait_time < 15:
                 try:
@@ -608,7 +633,9 @@ List[ansys.speos.core.kernel.face.FaceLink]]
                     healthy = False
                 time.sleep(1)
                 wait_time += 1  # takes some seconds to close rpc server
-        self._channel.close()
+            self._channel.close()
+        else:
+            self._channel.close()
         self._faceDB = None
         self._bodyDB = None
         self._partDB = None
@@ -629,7 +656,7 @@ List[ansys.speos.core.kernel.face.FaceLink]]
             self._closed = True
             return self._closed
 
-    def __close_local_speos_rpc_server(self):
+    def __close_local_speos_rpc_server(self, target: str):
         """Close a locally started Speos RPC server.
 
         .. warning::
@@ -638,10 +665,13 @@ List[ansys.speos.core.kernel.face.FaceLink]]
             environment variables.
             See the :ref:`security guide<ref_security_consideration>` for details.
 
+        Parameters
+        ----------
+        target : str
+            Target of the channel connected to the server, used to retrieve its port.
         """
         try:
             # Extract port number at end of target string
-            target = self.target()
             if ":" in target:
                 port = target.split(":")[-1]
             else:
