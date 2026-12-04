@@ -19,8 +19,6 @@ on:
         type: string
         default: dev
     secrets:
-      GITHUB_TOKEN:
-        required: true
       LICENSE_SERVER:
         required: true
 
@@ -53,7 +51,7 @@ jobs:
         with:
           registry: ghcr.io/ansys
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          password: ${{ github.token }}
 
       - name: Start Speos RPC container
         shell: bash

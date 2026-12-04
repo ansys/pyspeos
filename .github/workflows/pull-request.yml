@@ -52,8 +52,6 @@ jobs:
       checks: write         # Required by doc-style to publish check results
       contents: read        # Required to inspect source and documentation files
       pull-requests: write  # Required by doc-style to comment on pull requests
-    secrets:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     uses: $/.github/workflows/reusable-quality.yml
 
   doc-build:
@@ -67,7 +65,6 @@ jobs:
       python-version: '3.14'
       speos-version: dev
     secrets:
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       LICENSE_SERVER: ${{ secrets.LICENSE_SERVER }}
     uses: $/.github/workflows/reusable-doc-build.yml
 
