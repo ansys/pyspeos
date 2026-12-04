@@ -30,7 +30,7 @@ jobs:
     if: always() && needs.testing.result == 'failure'
     needs: testing
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions: {} # Explicitly deny repository permissions; notification uses only the Teams webhook secret
     steps:
       - name: Trigger Teams notification
         shell: bash

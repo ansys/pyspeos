@@ -28,8 +28,11 @@ jobs:
       contents: read   # Required to read documentation files for building
       packages: read   # Required to pull images from GitHub Container Registry (ghcr.io)
     with:
-      run-doc-style: false
+      runner: ubuntu-latest
+      python-version: '3.14'
+      speos-version: dev
     secrets:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       LICENSE_SERVER: ${{ secrets.LICENSE_SERVER }}
     uses: $/.github/workflows/reusable-doc-build.yml
 

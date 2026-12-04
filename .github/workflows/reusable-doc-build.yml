@@ -1,57 +1,44 @@
-name: Documentation style and build
+name: Documentation build
 
 on:
   workflow_call:
     inputs:
+      runner:
+        description: Runner used to build the documentation
+        required: false
+        type: string
+        default: ubuntu-latest
       python-version:
-        description: 'Python version used to build the documentation'
+        description: Python version used to build the documentation
         required: false
         type: string
         default: '3.14'
       speos-version:
-        description: 'Speos RPC container tag used to build the documentation examples'
+        description: Speos RPC container tag used to build the documentation examples
         required: false
         type: string
-        default: 'dev'
-      run-doc-style:
-        description: 'Run the PyAnsys documentation style check before building the documentation'
-        required: false
-        type: boolean
-        default: true
+        default: dev
     secrets:
+      GITHUB_TOKEN:
+        required: true
       LICENSE_SERVER:
         required: true
-
-env:
-  ON_CI: true
-  BUILD_CHEATSHEET: 'true'
 
 # Disable all default permissions at workflow level for security (least privilege principle)
 # Individual jobs will explicitly request only the permissions they need
 permissions: {}
 
-jobs:
-  doc-style:
-    name: Documentation style check
-    if: inputs.run-doc-style
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read   # Required to read documentation files for style checking
-    steps:
-      - name: PyAnsys documentation style checks
-        uses: ansys/actions/doc-style@a5c8d0d92928e144130a3c64aa7200b9547785de # v11.1.3
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+env:
+  ON_CI: true
+  BUILD_CHEATSHEET: 'true'
 
+jobs:
   doc-build:
     name: Documentation build
-    needs: [doc-style]
-    # Run when doc-style passed or was skipped (run-doc-style: false)
-    if: ${{ !cancelled() && (needs.doc-style.result == 'success' || needs.doc-style.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runner }}
     permissions:
-      contents: read   # Required to read documentation files for building
-      packages: read   # Required to pull images from GitHub Container Registry (ghcr.io)
+      contents: read # Required to checkout documentation files
+      packages: read # Required to pull the Speos RPC image from GitHub Packages
     steps:
       - name: Checkout
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -68,7 +55,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Start container
+      - name: Start Speos RPC container
         shell: bash
         env:
           ANSYSLMD_LICENSE_FILE: 1055@${{ secrets.LICENSE_SERVER }}
@@ -77,19 +64,20 @@ jobs:
         run: |
           docker run --detach --name speos-rpc -p 127.0.0.1:50098:50098 -e SPEOS_LOG_LEVEL=2 -e ANSYSLMD_LICENSE_FILE=${ANSYSLMD_LICENSE_FILE} -v "${GITHUB_WORKSPACE}/tests/assets:/app/assets" --entrypoint /app/SpeosRPC_Server.x ghcr.io/ansys/speos-rpc:${SPEOS_VERSION} --transport_insecure --host 0.0.0.0
 
-      - name: Run Ansys documentation building action
+      - name: Build documentation
         uses: ansys/actions/doc-build@a5c8d0d92928e144130a3c64aa7200b9547785de # v11.1.3
         with:
           python-version: ${{ inputs.python-version }}
           check-links: false
-          sphinxopts: -j 1 --keep-going # Try without parallel execution
+          sphinxopts: -j 1 --keep-going
           checkout: false
-          dependencies: "pandoc"
+          dependencies: pandoc
           needs-quarto: true
-          optional-dependencies-name: 'graphics'
-          group-dependencies-name: 'doc'
+          optional-dependencies-name: graphics
+          group-dependencies-name: doc
 
-      - name: Stop container
+      - name: Stop Speos RPC container
+        if: always()
         shell: bash
         run: |
           docker kill speos-rpc

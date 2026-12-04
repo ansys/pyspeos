@@ -23,8 +23,19 @@ permissions: {}
 
 jobs:
 
+
+  security:
+    name: Security checks
+    permissions:
+      contents: read         # Required to inspect repository files during security checks
+      security-events: write # Required to publish vulnerability findings
+    secrets:
+      PYANSYS_CI_BOT_TOKEN: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
+    uses: $/.github/workflows/reusable-security.yml
+
   update-changelog:
     name: Update CHANGELOG (on release)
+    needs: [security]
     runs-on: ubuntu-latest
     permissions:
       contents: write        # Required to commit and push changelog updates to the repository
@@ -36,27 +47,35 @@ jobs:
           bot-user: ${{ secrets.PYANSYS_CI_BOT_USERNAME }}
           bot-email: ${{ secrets.PYANSYS_CI_BOT_EMAIL }}
 
-  code-quality:
-    name: Code quality
+  quality:
+    name: Quality checks
+    needs: [security]
     permissions:
-      contents: read   # Required to read repository content for quality checks
+      checks: write         # Required by doc-style to publish check results
+      contents: read        # Required to inspect source and documentation files
+      pull-requests: write  # Required by doc-style to comment on pull requests
     secrets:
-      PYANSYS_CI_BOT_TOKEN: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
-    uses: $/.github/workflows/reusable-code-quality.yml
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    uses: $/.github/workflows/reusable-quality.yml
 
   doc-build:
     name: Documentation
+    needs: [security]
     permissions:
       contents: read   # Required to read documentation files for building
       packages: read   # Required to pull images from GitHub Container Registry (ghcr.io)
+    with:
+      runner: ubuntu-latest
+      python-version: '3.14'
+      speos-version: dev
     secrets:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       LICENSE_SERVER: ${{ secrets.LICENSE_SERVER }}
     uses: $/.github/workflows/reusable-doc-build.yml
 
-  # NOTE: Should this job be using ansys/actions/tests-pytest ?
-  # @todo smorais: verify that smoke tests with attest-provenance: true (now shared with pull-request.yml) are correct for release
   testing:
     name: Smoke tests, testing and coverage
+    needs: [security]
     permissions:
       attestations: write   # Required by smoke tests to publish build attestations (SLSA provenance)
       contents: read        # Required to read repository content for testing
@@ -67,26 +86,21 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     uses: $/.github/workflows/reusable-speos-tests.yml
 
-  build-library:
-    name: Build library
-    needs: [code-quality, doc-build, testing]
-    runs-on: ubuntu-latest
+  build:
+    name: Build artifacts
+    needs: [quality, security, doc-build, testing]
     permissions:
-      attestations: write   # Required to create and publish package attestations (SLSA provenance)
-      contents: read        # Required to read repository content for packaging
-      id-token: write       # Required for OIDC token generation (for provenance signing)
-    steps:
-      - name: Build library source and wheel artifacts
-        uses: ansys/actions/build-library@a5c8d0d92928e144130a3c64aa7200b9547785de # v11.1.3
-        with:
-          # @todo smorais: verify that enabling attest-provenance on release (aligned with pull-request.yml) is correct
-          attest-provenance: true
-          library-name: ${{ env.PACKAGE_NAME }}
-          python-version: ${{ env.MAIN_PYTHON_VERSION }}
+      attestations: write # Required to create package build provenance attestations
+      contents: read      # Required to checkout repository files for the build
+      id-token: write     # Required to generate OIDC tokens for provenance signing
+    with:
+      python-version: '3.14'
+      runner: ubuntu-latest
+    uses: $/.github/workflows/reusable-build.yml
 
   release:
     name: Release project
-    needs: [build-library]
+    needs: [build]
     runs-on: ubuntu-latest
     # Specifying a GitHub environment is optional, but strongly encouraged
     environment: release
