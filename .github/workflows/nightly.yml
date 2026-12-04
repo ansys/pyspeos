@@ -18,8 +18,8 @@ jobs:
   testing:
     name: Testing and coverage
     permissions:
-      contents: read   # Required to read repository content for testing
-      packages: read   # Required to pull images from GitHub Container Registry (ghcr.io)
+      contents: read        # Required to read repository content for testing
+      packages: read        # Required to pull images from GitHub Container Registry (ghcr.io)
     secrets:
       LICENSE_SERVER: ${{ secrets.LICENSE_SERVER }}
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
@@ -30,7 +30,7 @@ jobs:
     if: always() && needs.testing.result == 'failure'
     needs: testing
     runs-on: ubuntu-latest
-    permissions: {}
+    permissions: {} # Explicitly deny repository permissions; notification uses only the Teams webhook secret
     steps:
       - name: Trigger Teams notification
         shell: bash
