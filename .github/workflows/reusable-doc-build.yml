@@ -51,7 +51,7 @@ jobs:
         with:
           registry: ghcr.io/ansys
           username: ${{ github.actor }}
-          password: ${{ github.token }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Start Speos RPC container
         shell: bash
