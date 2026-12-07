@@ -13,6 +13,16 @@ on:
         required: false
         type: string
         default: '["251", "252", "261", "271", "dev"]'
+      smoke-test-python-versions:
+        description: 'JSON array of Python versions used to build the wheelhouse and run the smoke tests'
+        required: false
+        type: string
+        default: '["3.12", "3.13", "3.14"]'
+      smoke-test-os:
+        description: 'JSON array of operating systems used to build the wheelhouse and run the smoke tests'
+        required: false
+        type: string
+        default: '["ubuntu-latest", "windows-latest"]'
     secrets:
       LICENSE_SERVER:
         required: true
