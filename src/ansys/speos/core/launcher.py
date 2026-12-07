@@ -41,6 +41,7 @@ from ansys.speos.core.generic.constants import (
 )
 from ansys.speos.core.generic.general_methods import retrieve_speos_install_dir
 from ansys.speos.core.kernel.client import default_local_channel
+from ansys.speos.core.logger import FILE_NAME
 from ansys.speos.core.speos import Speos
 
 try:
@@ -222,6 +223,7 @@ def launch_local_speos_rpc_server(
     logfile_loc : str, optional
         Location for the logfile to be created in.
         When *None*, defaults to the system temp directory.
+        The client log is written next to it, in a separate ``pyspeos.log`` file.
     log_level : int
         The logging level to be applied to the server, integer values can be taken from
         the logging module.
@@ -291,13 +293,26 @@ def launch_local_speos_rpc_server(
         f"-l{str(logfile)}",
         transport_option,
     ]
-    out, _ = tempfile.mkstemp(suffix="speos_out.txt", dir=logfile_loc)
-    err, _ = tempfile.mkstemp(suffix="speos_err.txt", dir=logfile_loc)
-
-    subprocess.Popen(command, stdout=out, stderr=err)  # nosec B603
-    return Speos(
-        channel=default_local_channel(port=port, message_size=client_message_size),
-        logging_level=log_level,
-        logging_file=logfile,
-        speos_install_path=speos_rpc_path,
-    )
+    out_fd, _ = tempfile.mkstemp(suffix="speos_out.txt", dir=logfile_loc)
+    err_fd, _ = tempfile.mkstemp(suffix="speos_err.txt", dir=logfile_loc)
+    try:
+        server_process = subprocess.Popen(command, stdout=out_fd, stderr=err_fd)  # nosec B603
+    finally:
+        # The child process inherits its own handles, the parent copies are no longer needed.
+        os.close(out_fd)
+        os.close(err_fd)
+    try:
+        return Speos(
+            channel=default_local_channel(port=port, message_size=client_message_size),
+            logging_level=log_level,
+            # The client must not log into the server log file: holding it open
+            # prevents the server from moving it on exit, which crashes the server.
+            logging_file=logfile.with_name(FILE_NAME),
+            speos_install_path=speos_rpc_path,
+            server_process=server_process,
+        )
+    except BaseException:
+        if server_process.poll() is None:
+            server_process.kill()
+            server_process.wait()
+        raise
