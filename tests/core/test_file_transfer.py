@@ -23,10 +23,55 @@
 """Unit test for file transfer service and helper."""
 
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
+import pytest
+
+from ansys.speos.core.generic import file_transfer as file_transfer_module
 from ansys.speos.core.generic.file_transfer import FileTransfer
 from ansys.speos.core.speos import Speos
 from tests.conftest import local_test_path
+
+
+def test_upload_file_propagates_unrecognized_rpc_error(tmp_path, monkeypatch):
+    """Propagate transport errors that are not the known API incompatibility."""
+    file_path = tmp_path / "input.dat"
+    file_path.write_bytes(b"content")
+
+    class InactiveRpcError(Exception):
+        pass
+
+    error = InactiveRpcError(SimpleNamespace(details="server unavailable"))
+    file_transfer = FileTransfer.__new__(FileTransfer)
+    file_transfer._is_gte_26r1 = True
+    file_transfer._file_transfer_service_stub = SimpleNamespace(Upload=Mock(side_effect=error))
+    monkeypatch.setattr(file_transfer_module._channel, "_InactiveRpcError", InactiveRpcError)
+
+    with pytest.raises(InactiveRpcError):
+        file_transfer.upload_file(file_path)
+
+
+def test_upload_file_reports_known_api_incompatibility(tmp_path, monkeypatch):
+    """Keep the explicit error for the known RPC API incompatibility."""
+    file_path = tmp_path / "input.dat"
+    file_path.write_bytes(b"content")
+
+    class InactiveRpcError(Exception):
+        pass
+
+    details = (
+        '"file_name" field in Chunk is missing or "reserved-file-uri"'
+        + " key/value not provided in ClientContext's metadata"
+    )
+    error = InactiveRpcError(SimpleNamespace(details=details))
+    file_transfer = FileTransfer.__new__(FileTransfer)
+    file_transfer._is_gte_26r1 = True
+    file_transfer._file_transfer_service_stub = SimpleNamespace(Upload=Mock(side_effect=error))
+    monkeypatch.setattr(file_transfer_module._channel, "_InactiveRpcError", InactiveRpcError)
+
+    with pytest.raises(NotImplementedError, match="Incompatibility"):
+        file_transfer.upload_file(file_path)
 
 
 def test_transfer_file(speos: Speos):
