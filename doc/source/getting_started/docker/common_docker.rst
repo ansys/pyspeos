@@ -108,11 +108,17 @@ Here is an example with WNUA transport mode:
 
 .. code-block:: python
 
-  import grpc
   from ansys.speos.core import Speos
-  from ansys.speos.core.kernel.grpc.transport_options import TransportOptions, WNUAOptions
-  transport = TransportOptions(mode=TransportMode.WNUA, options=WNUAOptions(host="127.0.0.1", port=50098))
-  channel = transport.create_channel(grpc_options=[("grpc.max_receive_message_length", message_size)]
-  speos = Speos(channel=channel)
+  from ansys.speos.core.kernel.grpc.transport_options import (
+      TransportMode,
+      TransportOptions,
+      WNUAOptions,
+  )
 
+  transport = TransportOptions(
+      mode=TransportMode.WNUA,
+      options=WNUAOptions(host="127.0.0.1", port=50098),
+  )
+  channel = transport.create_channel(grpc_options=[])
+  speos = Speos(channel=channel)
 
