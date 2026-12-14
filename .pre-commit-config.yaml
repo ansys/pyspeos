@@ -37,12 +37,12 @@ repos:
 
 # This validates our github workflow files
 - repo: https://github.com/python-jsonschema/check-jsonschema
-  rev: 39478bf2c099a58683d3f1aedf675105318b078d  # frozen: 0.39.0
+  rev: d1da4c0f8c655437c971dd11256394e34b4dbedd  # frozen: 0.40.0
   hooks:
     - id: check-github-workflows
 
 - repo: https://github.com/ansys/pre-commit-hooks
-  rev: 5040e1fffc2867225e12b55a15e11d207663f1a6  # frozen: v0.8.4
+  rev: 096d4a2ef2adf0a1613adad22cea9bcb0c4ec21f  # frozen: v0.8.5
   hooks:
     - id: add-license-headers
       files: '(ansys|tests)/.*\.(py)'
