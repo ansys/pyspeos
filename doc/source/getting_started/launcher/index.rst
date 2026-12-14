@@ -69,13 +69,13 @@ To stop the server you can use the following command line:
 
         .. code-block:: bash
 
-            "%AWP_ROOT251%\Optical Products\SPEOS_RPC\SpeosRPC_Server.exe --stop portNumber"
+            "%AWP_ROOT251%\Optical Products\SPEOS_RPC\SpeosRPC_Server.exe" --stop portNumber
 
     .. tab-item:: Windows Powershell
 
         .. code-block:: bash
 
-            & "$env:AWP_ROOT251\Optical Products\SPEOS_RPC\SpeosRPC_Server.exe --stop portNumber"
+            & "$env:AWP_ROOT251\Optical Products\SPEOS_RPC\SpeosRPC_Server.exe" --stop portNumber
 
     .. tab-item:: Linux
 
@@ -91,13 +91,13 @@ To see all the command line parameters you can use the help flag:
 
         .. code-block:: bash
 
-            "%AWP_ROOT251%\Optical Products\SPEOS_RPC\SpeosRPC_Server.exe --help"
+            "%AWP_ROOT251%\Optical Products\SPEOS_RPC\SpeosRPC_Server.exe" --help
 
     .. tab-item:: Windows Powershell
 
         .. code-block:: bash
 
-            & "$env:AWP_ROOT251\Optical Products\SPEOS_RPC\SpeosRPC_Server.exe --help"
+            & "$env:AWP_ROOT251\Optical Products\SPEOS_RPC\SpeosRPC_Server.exe" --help
 
     .. tab-item:: Linux
 
