@@ -32,8 +32,8 @@ Docker for Speos service
 This method allows you to start the Speos service based on predefined environment variables and properties.
 Afterwards, see the next section to understand how to connect to this service instance from PySpeos.
 
-The following snippet shows how to run Speos service 2025.2.
-To use another product version, please modify the image label from `252` to the corresponding product version.
+The following snippet shows how to run Speos service 2026.1 using image tag ``261``.
+To use another product version, modify the image tag to the corresponding product version.
 
 .. tab-set::
 
@@ -114,5 +114,4 @@ Here is an example with WNUA transport mode:
   transport = TransportOptions(mode=TransportMode.WNUA, options=WNUAOptions(host="127.0.0.1", port=50098))
   channel = transport.create_channel(grpc_options=[("grpc.max_receive_message_length", message_size)]
   speos = Speos(channel=channel)
-
 
