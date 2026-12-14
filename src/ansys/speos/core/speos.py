@@ -95,7 +95,7 @@ class Speos:
         version: str = DEFAULT_VERSION,
         channel: Optional[Channel] = None,
         remote_instance: Optional["Instance"] = None,
-        timeout: Optional[int] = 60,
+        timeout: Optional[float] = 60,
         logging_level: Optional[int] = logging.INFO,
         logging_file: Optional[Union[Path, str]] = None,
         speos_install_path: Optional[Union[Path, str]] = None,
