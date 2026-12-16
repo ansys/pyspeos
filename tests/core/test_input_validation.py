@@ -103,6 +103,25 @@ def test_intensity_exit_geometries_returns_detached_native_paths() -> None:
 
 
 @pytest.mark.parametrize(
+    ("metadata", "error_type", "message"),
+    [
+        ({}, ValueError, "non-empty 'GeoPath'"),
+        ({"GeoPath": ""}, ValueError, "non-empty 'GeoPath'"),
+        ({"GeoPath": 42}, TypeError, "'GeoPath' metadata must be a string"),
+    ],
+)
+def test_geo_ref_rejects_invalid_native_paths(metadata, error_type, message) -> None:
+    """Native-link conversion should report malformed geometry paths clearly."""
+    with pytest.raises(error_type, match=message):
+        GeoRef("", "", metadata).to_native_link()
+
+
+def test_geo_ref_native_path_round_trip() -> None:
+    """A valid native geometry path is returned unchanged."""
+    assert GeoRef.from_native_link("/Body/Face").to_native_link() == "/Body/Face"
+
+
+@pytest.mark.parametrize(
     ("value", "error_type", "message"),
     [
         pytest.param(True, TypeError, "A scalar must be a finite number."),
