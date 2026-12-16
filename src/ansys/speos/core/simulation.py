@@ -504,13 +504,29 @@ class BaseSimulation:
 
     @sensor_paths.setter
     def sensor_paths(self, sensor_paths: List[Union[str, BaseSensor]]) -> None:
-        ssr_paths = []
+        ssr_paths = self._normalize_sensor_paths(sensor_paths)
+        self._simulation_instance.sensor_paths[:] = ssr_paths
+
+    def _normalize_sensor_paths(self, sensor_paths: List[Union[str, BaseSensor]]) -> List[str]:
+        """Normalize sensor path values to their string representation.
+
+        Raises
+        ------
+        TypeError
+            If any element in ``sensor_paths`` is not a string or ``BaseSensor`` instance.
+        """
+        normalized_paths = []
         for path in sensor_paths:
             if isinstance(path, str):
-                ssr_paths.append(path)
+                normalized_paths.append(path)
             elif isinstance(path, BaseSensor):
-                ssr_paths.append(path._name)
-        self._simulation_instance.sensor_paths[:] = ssr_paths
+                normalized_paths.append(path._name)
+            else:
+                raise TypeError(
+                    "Sensor_paths values must be strings or BaseSensor instances, "
+                    f"got {type(path).__name__}: {path}"
+                )
+        return normalized_paths
 
     @property
     def source_paths(self) -> List[str]:
