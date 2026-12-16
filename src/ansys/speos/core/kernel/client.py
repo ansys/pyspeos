@@ -100,7 +100,7 @@ if TYPE_CHECKING:  # pragma: no cover
     from ansys.platform.instancemanagement import Instance
 
 
-def wait_until_healthy(channel: grpc.Channel, timeout: float):
+def wait_until_healthy(channel: grpc.Channel, timeout: Optional[float]) -> bool:
     """
     Wait until a channel is healthy before returning.
 
@@ -108,19 +108,19 @@ def wait_until_healthy(channel: grpc.Channel, timeout: float):
     ----------
     channel : grpc.Channel
         Channel to wait until established and healthy.
-    timeout : float
-        Timeout in seconds. One attempt will be made each 100 milliseconds
-        until the timeout is exceeded.
+    timeout : float or None
+        Timeout in seconds. If ``None``, wait until the channel is ready.
 
     Raises
     ------
     TimeoutError
         Raised when the total elapsed time exceeds ``timeout``.
     """
-    t_max = time.time() + timeout
-    while time.time() < t_max:
+    deadline = None if timeout is None else time.monotonic() + timeout
+    while deadline is None or time.monotonic() < deadline:
+        remaining = None if deadline is None else max(0.0, deadline - time.monotonic())
         try:
-            grpc.channel_ready_future(channel).result(timeout=timeout)
+            grpc.channel_ready_future(channel).result(timeout=remaining)
             return True
         except (_InactiveRpcError, grpc.FutureTimeoutError):
             continue
@@ -191,7 +191,7 @@ class SpeosClient:
         version: str = DEFAULT_VERSION,
         channel: Optional[grpc.Channel] = None,
         remote_instance: Optional["Instance"] = None,
-        timeout: Optional[int] = 60,
+        timeout: Optional[float] = 60,
         logging_level: Optional[int] = logging.INFO,
         logging_file: Optional[Union[Path, str]] = None,
         speos_install_path: Optional[Union[Path, str]] = None,
