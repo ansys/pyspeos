@@ -86,6 +86,22 @@ def test_validate_normalized_vector_rejects_invalid_inputs() -> None:
         general_methods.normalize_vector([0.0, 0.0, 0.0])
 
 
+def test_intensity_exit_geometries_returns_detached_native_paths() -> None:
+    """The intensity getter returns copied native paths and an explicit unset value."""
+    library = ProtoIntensityTemplate.Library()
+    library_props = ProtoScene.SourceInstance.IntensityProperties.LibraryProperties()
+    intensity_library = Intensity.Library(library, library_props)
+
+    assert intensity_library.exit_geometries is None
+
+    intensity_library.exit_geometries = [GeoRef.from_native_link("/Body/Face")]
+    paths = intensity_library.exit_geometries
+
+    assert paths == ["/Body/Face"]
+    paths.append("/Other")
+    assert intensity_library.exit_geometries == ["/Body/Face"]
+
+
 @pytest.mark.parametrize(
     ("metadata", "error_type", "message"),
     [
