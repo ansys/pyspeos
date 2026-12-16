@@ -693,6 +693,12 @@ class BaseSource:
                 Flux type value.
 
             """
+            if self._flux_type is None and not any(
+                field in self._flux.DESCRIPTOR.fields_by_name and self._flux.HasField(field)
+                for field in ("radiant_flux", "luminous_flux", "luminous_intensity_flux")
+            ):
+                raise ValueError("A flux type must be selected before accessing its value.")
+
             if self._flux.HasField("radiant_flux") or self._flux_type.__name__ == "Radiant":
                 return self._flux.radiant_flux.radiant_value
             elif self._flux.HasField("luminous_flux") or self._flux_type.__name__ == "Luminous":
