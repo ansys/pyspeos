@@ -60,5 +60,17 @@ class GeoRef:
         -------
         str
             Geometry path.
+
+        Raises
+        ------
+        ValueError
+            If the geometry path is missing or empty.
+        TypeError
+            If the geometry path is not a string.
         """
-        return self.metadata["GeoPath"]
+        geopath = self.metadata.get("GeoPath")
+        if geopath is None or geopath == "":
+            raise ValueError("GeoRef metadata must contain a non-empty 'GeoPath'.")
+        if not isinstance(geopath, str):
+            raise TypeError("GeoRef 'GeoPath' metadata must be a string.")
+        return geopath
