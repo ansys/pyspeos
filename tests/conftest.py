@@ -101,7 +101,10 @@ def speos():
         channel=channel,
     )
 
-    yield speos
+    try:
+        yield speos
+    finally:
+        speos.close()
 
 
 SENSOR_TEMPLATE_VERSIONS = ["V1", "V2"]
