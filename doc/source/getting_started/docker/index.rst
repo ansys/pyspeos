@@ -29,7 +29,7 @@ Select the kind of Docker container you want to build:
       :link: linux_container
       :link-type: doc
 
-      Build a Windows Docker container for the Speos service
+      Build a Linux Docker container for the Speos service
       and use it from PySpeos.
 
 ..   .. grid-item-card:: Windows Docker container
