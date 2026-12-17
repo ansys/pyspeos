@@ -184,7 +184,7 @@ exclude = [
 
 [tool.ty.rules]
 deprecated = "error"
-unresolved-import = "ignore"
+import-not-found = "ignore"
 
 [tool.coverage.report]
 show_missing = true
