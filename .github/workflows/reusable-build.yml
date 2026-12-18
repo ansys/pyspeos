@@ -1,0 +1,57 @@
+name: Build artifacts
+
+on:
+  workflow_call:
+    inputs:
+      runner:
+        description: GitHub Actions runner used for both build jobs
+        required: false
+        type: string
+        default: ubuntu-latest
+      python-version:
+        description: Python version used to build the library
+        required: false
+        type: string
+        default: '3.14'
+      wheelhouse-python-versions:
+        description: JSON array of Python versions used to build wheelhouses
+        required: false
+        type: string
+        default: '["3.12", "3.13", "3.14", "3.15"]'
+
+# Deny all workflow-level token permissions; each build job grants only what it requires.
+permissions: {}
+
+jobs:
+  build-library:
+    name: Build library
+    runs-on: ${{ inputs.runner }}
+    permissions:
+      attestations: write # Required to create package build provenance attestations
+      contents: read      # Required to checkout repository files for the build
+      id-token: write     # Required to generate OIDC tokens for provenance signing
+    steps:
+      - name: Build library source and wheel artifacts
+        uses: ansys/actions/build-library@a5c8d0d92928e144130a3c64aa7200b9547785de # v11.1.3
+        with:
+          library-name: ansys-speos-core
+          python-version: ${{ inputs.python-version }}
+
+  build-wheelhouse:
+    name: Build wheelhouse (Python ${{ matrix.python-version }})
+    runs-on: ${{ inputs.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ${{ fromJSON(inputs.wheelhouse-python-versions) }}
+    permissions:
+      attestations: write # Required to create wheelhouse provenance attestations
+      contents: read      # Required to checkout repository files for the build
+      id-token: write     # Required to generate OIDC tokens for provenance signing
+    steps:
+      - name: Build wheelhouse and run smoke test
+        uses: ansys/actions/build-wheelhouse@a5c8d0d92928e144130a3c64aa7200b9547785de # v11.1.3
+        with:
+          library-name: ansys-speos-core
+          operating-system: ${{ inputs.runner }}
+          python-version: ${{ matrix.python-version }}

@@ -7,12 +7,22 @@ on:
         description: 'JSON array of Python versions to test, e.g. ["3.10","3.14"]'
         required: false
         type: string
-        default: '["3.12", "3.13", "3.14"]'
+        default: '["3.12", "3.13", "3.14", "3.15"]'
       speos-versions:
         description: 'JSON array of Speos versions to test, e.g. ["261","dev"]'
         required: false
         type: string
         default: '["251", "252", "261", "271", "dev"]'
+      smoke-test-python-versions:
+        description: 'JSON array of Python versions used to build the wheelhouse and run the smoke tests'
+        required: false
+        type: string
+        default: '["3.12", "3.13", "3.14"]'
+      smoke-test-os:
+        description: 'JSON array of operating systems used to build the wheelhouse and run the smoke tests'
+        required: false
+        type: string
+        default: '["ubuntu-latest", "windows-latest"]'
     secrets:
       LICENSE_SERVER:
         required: true
@@ -111,4 +121,3 @@ jobs:
         run: |
           docker kill speos-rpc
           docker rm speos-rpc
-

@@ -31,7 +31,7 @@ from ansys.api.speos.spectrum.v1 import spectrum_pb2
 import numpy as np
 import pytest
 
-from ansys.speos.core import Intensity, Project, Spectrum, Speos
+from ansys.speos.core import GeoRef, Intensity, Project, Spectrum, Speos
 from ansys.speos.core.generic import general_methods
 from ansys.speos.core.generic.general_methods import (
     _axis_frame,
@@ -84,6 +84,41 @@ def test_validate_normalized_vector_rejects_invalid_inputs() -> None:
     """Normalized vector validator should reject non-finite and zero-length vectors."""
     with pytest.raises(ValueError, match="Cannot normalize a zero vector"):
         general_methods.normalize_vector([0.0, 0.0, 0.0])
+
+
+def test_intensity_exit_geometries_returns_detached_native_paths() -> None:
+    """The intensity getter returns copied native paths and an explicit unset value."""
+    library = ProtoIntensityTemplate.Library()
+    library_props = ProtoScene.SourceInstance.IntensityProperties.LibraryProperties()
+    intensity_library = Intensity.Library(library, library_props)
+
+    assert intensity_library.exit_geometries is None
+
+    intensity_library.exit_geometries = [GeoRef.from_native_link("/Body/Face")]
+    paths = intensity_library.exit_geometries
+
+    assert paths == ["/Body/Face"]
+    paths.append("/Other")
+    assert intensity_library.exit_geometries == ["/Body/Face"]
+
+
+@pytest.mark.parametrize(
+    ("metadata", "error_type", "message"),
+    [
+        ({}, ValueError, "non-empty 'GeoPath'"),
+        ({"GeoPath": ""}, ValueError, "non-empty 'GeoPath'"),
+        ({"GeoPath": 42}, TypeError, "'GeoPath' metadata must be a string"),
+    ],
+)
+def test_geo_ref_rejects_invalid_native_paths(metadata, error_type, message) -> None:
+    """Native-link conversion should report malformed geometry paths clearly."""
+    with pytest.raises(error_type, match=message):
+        GeoRef("", "", metadata).to_native_link()
+
+
+def test_geo_ref_native_path_round_trip() -> None:
+    """A valid native geometry path is returned unchanged."""
+    assert GeoRef.from_native_link("/Body/Face").to_native_link() == "/Body/Face"
 
 
 @pytest.mark.parametrize(
