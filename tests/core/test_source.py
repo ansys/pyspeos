@@ -75,6 +75,7 @@ from ansys.speos.core.generic.parameters import (
 from ansys.speos.core.kernel.source_template import ProtoSourceTemplate
 from ansys.speos.core.simulation import SimulationInverse
 from ansys.speos.core.source import (
+    BaseSource,
     SourceAmbientCieStandardGeneralSky,
     SourceAmbientCieStandardOvercastSky,
     SourceAmbientEnvironment,
@@ -89,6 +90,14 @@ from ansys.speos.core.source import (
 )
 from tests.conftest import test_path
 from tests.helper import remove_file
+
+
+def test_flux_value_requires_selected_mode():
+    """Accessing an unset source flux should raise an actionable error."""
+    flux = BaseSource.Flux(source_pb2.SourceTemplate().luminaire, stable_ctr=True)
+
+    with pytest.raises(ValueError, match="A flux type must be selected"):
+        _ = flux.value
 
 
 @pytest.mark.supported_speos_versions(min=251)
