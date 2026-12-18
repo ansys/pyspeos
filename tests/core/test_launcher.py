@@ -22,10 +22,14 @@
 
 """Test launcher."""
 
+import subprocess  # nosec B404
+from unittest import mock
+
 import psutil
 import pytest
 
 from ansys.speos.core.generic.constants import DEFAULT_VERSION
+from ansys.speos.core.kernel.client import SpeosClient
 from ansys.speos.core.kernel.grpc.transport_options import (
     InsecureOptions,
     MTLSOptions,
@@ -64,9 +68,45 @@ def test_local_session(*args):
     running = p_list.count(name) > nb_process
     assert running is test_speos.client.healthy
     closed = test_speos.close()
+    assert test_speos.client._server_process.returncode == 0
     p_list = [p.name() for p in psutil.process_iter()]
     running = p_list.count(name) > nb_process
     assert running is not closed
+
+
+@pytest.mark.parametrize("stops_in_time", [True, False])
+def test_close_local_server_process(tmp_path, stops_in_time):
+    """Test closing a client owning the process of a locally started server."""
+    speos_exec = tmp_path / ("SpeosRPC_Server.exe" if IS_WINDOWS else "SpeosRPC_Server.x")
+    speos_exec.touch()
+
+    calls = []
+    channel = mock.MagicMock()
+    channel._channel.target.return_value = b"dns:///localhost:50099"
+    channel.close.side_effect = lambda: calls.append("channel_close")
+
+    process = mock.MagicMock()
+    process.poll.return_value = None
+    process.returncode = 0
+    if not stops_in_time:
+        process.wait.side_effect = [subprocess.TimeoutExpired("speos", 15), None]
+
+    # Bypass __init__ which requires a running server.
+    client = SpeosClient.__new__(SpeosClient)
+    client._closed = False
+    client._remote_instance = None
+    client._server_process = process
+    client._SpeosClient__speos_exec = str(speos_exec)
+    client._channel = channel
+
+    with mock.patch("ansys.speos.core.kernel.client.subprocess.run") as run:
+        run.side_effect = lambda *args, **kwargs: calls.append("stop_server")
+        assert client.close() is True
+
+    run.assert_called_once_with([str(speos_exec), "-s50099"], check=True)
+    assert calls == ["channel_close", "stop_server"]
+    process.wait.assert_any_call(timeout=15)
+    assert process.kill.called is not stops_in_time
 
 
 def test_transport_options():
