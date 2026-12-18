@@ -24,6 +24,7 @@
 
 import logging
 from pathlib import Path
+import subprocess  # nosec B404
 from typing import TYPE_CHECKING, Optional, Union
 
 from grpc import Channel
@@ -63,6 +64,11 @@ class Speos:
         By default, ``INFO``.
     logging_file : Optional[str, Path]
         The file to output the log, if requested. By default, ``None``.
+    speos_install_path : Optional[str, Path]
+        Location of the Speos RPC executable. By default, ``None``.
+    server_process : subprocess.Popen, optional
+        Process handle of a locally started Speos RPC server, used to wait for
+        the server to exit on :func:`Speos.close`. By default, ``None``.
 
     Examples
     --------
@@ -99,6 +105,7 @@ class Speos:
         logging_level: Optional[int] = logging.INFO,
         logging_file: Optional[Union[Path, str]] = None,
         speos_install_path: Optional[Union[Path, str]] = None,
+        server_process: Optional[subprocess.Popen] = None,
     ):
         self._client = SpeosClient(
             version=version,
@@ -108,6 +115,7 @@ class Speos:
             logging_level=logging_level,
             logging_file=logging_file,
             speos_install_path=speos_install_path,
+            server_process=server_process,
         )
 
     @property
