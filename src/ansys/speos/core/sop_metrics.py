@@ -20,13 +20,27 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 
-"""Reusable setup and evaluation helpers for SOP metrics."""
+"""Reusable setup and evaluation helpers for SOP metrics.
+
+.. warning::
+    This module is experimental. It relies on the
+    ``ansys.api.speos.experimental.sop.v1`` API, which may change or be
+    removed without notice in future Speos releases.
+"""
+
+import warnings
 
 from ansys.api.speos.experimental.sop.v1 import sop_pb2 as exp_messages
 
 from ansys.speos.core.kernel.sop_template import ProtoSOPTemplate
 from ansys.speos.core.kernel.vop_template import ProtoVOPTemplate
 from ansys.speos.core.speos import Speos
+
+warnings.warn(
+    "The SOP metrics API is experimental and may change or be removed without notice.",
+    UserWarning,
+    stacklevel=2,
+)
 
 _SWEEP_DEFINITIONS = (
     ("theta_in", 0.0, 90.0),

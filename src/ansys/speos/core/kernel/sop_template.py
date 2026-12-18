@@ -23,6 +23,7 @@
 """Provides a wrapped abstraction of the gRPC proto API definition and stubs."""
 
 from typing import List, Optional
+import warnings
 
 from ansys.api.speos.experimental.sop.v1 import sop_pb2 as exp_messages, sop_pb2_grpc as exp_service
 from ansys.api.speos.sop.v1 import sop_pb2 as messages, sop_pb2_grpc as service
@@ -256,6 +257,10 @@ class SOPTemplateStub(CrudStub):
         Evaluates custom selection of metrics with optional per-metric parameters.
         If config is not provided, all metrics are evaluated with default parameters.
 
+        .. warning::
+            SOP metrics evaluation is experimental and may change or be removed
+            without notice in future Speos releases.
+
         Parameters
         ----------
         sop_guid : str
@@ -272,6 +277,11 @@ class SOPTemplateStub(CrudStub):
         ProtoEvaluateMetrics_Response
             Response containing global RTA, directional RTA, and BSDF slice results.
         """
+        warnings.warn(
+            "SOP metrics evaluation is experimental and may change or be removed without notice.",
+            UserWarning,
+            stacklevel=3,
+        )
         request = ProtoEvaluateMetrics_Request(
             sop_guid=sop_guid,
             vop_before_guid=vop_before_guid,
