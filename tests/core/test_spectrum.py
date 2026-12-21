@@ -23,6 +23,7 @@
 """Test basic using spectrums."""
 
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -33,6 +34,41 @@ from ansys.speos.core.generic.parameters import (
     SpectrumSampledParameters,
 )
 from tests.conftest import test_path
+
+
+@pytest.mark.parametrize(
+    ("wavelengths", "values", "message"),
+    [
+        ([], [], "must not be empty"),
+        ([400, 500], [50], "same length"),
+        ([400, 400], [50, 60], "strictly increasing"),
+        ([500, 400], [50, 60], "strictly increasing"),
+    ],
+)
+def test_sampled_spectrum_validation_before_rpc(wavelengths, values, message):
+    """Malformed sampled data should be rejected before persistence."""
+    client = MagicMock()
+    spectrum = Spectrum(speos_client=client, name="Sampled")
+    sampled = spectrum.set_sampled()
+    sampled.wavelengths = wavelengths
+    sampled.values = values
+
+    with pytest.raises(ValueError, match=message):
+        spectrum.commit()
+
+    client.spectrums.assert_not_called()
+
+
+def test_sampled_spectrum_valid_data_can_be_committed():
+    """Valid staged wavelength and value arrays should be persisted."""
+    client = MagicMock()
+    spectrum = Spectrum(speos_client=client, name="Sampled")
+    sampled = spectrum.set_sampled()
+    sampled.wavelengths = [400, 500, 600]
+    sampled.values = [0, 50, 100]
+
+    assert spectrum.commit() is spectrum
+    client.spectrums.return_value.create.assert_called_once()
 
 
 def test_create_spectrum(speos: Speos):

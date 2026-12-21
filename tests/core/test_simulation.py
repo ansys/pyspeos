@@ -209,6 +209,29 @@ def test_source_group_api_local_validation(monkeypatch):
         sim.add_source_group(name="Group.Unsupported", source_paths=["source.1"])
 
 
+def test_sensor_paths_local_validation_is_atomic():
+    """Reject invalid sensor path values without updating the instance."""
+    sim = BaseSimulation.__new__(BaseSimulation)
+    sim._simulation_instance = messages.Scene.SimulationInstance(name="Direct.SensorPaths")
+
+    sim.sensor_paths = ["sensor.1"]
+    assert sim.sensor_paths == ["sensor.1"]
+
+    class TestSensor(BaseSensor):
+        def _fill_parameters(self):
+            pass
+
+    sensor = TestSensor.__new__(TestSensor)
+    sensor._name = "sensor.2"
+    sim.sensor_paths = [sensor]
+    assert sim.sensor_paths == ["sensor.2"]
+
+    with pytest.raises(TypeError, match="Sensor_paths values must be strings or BaseSensor"):
+        sim.sensor_paths = ["sensor.3", object()]
+
+    assert sim.sensor_paths == ["sensor.2"]
+
+
 @pytest.mark.supported_speos_versions(min=251)
 def test_create_direct(speos: Speos):
     """Test creation of Direct Simulation."""
