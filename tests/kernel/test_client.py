@@ -38,15 +38,29 @@ from ansys.speos.core.kernel import (
     SourceTemplateLink,
     SpectrumLink,
     VOPTemplateLink,
+    client as client_module,
 )
 from ansys.speos.core.kernel.client import (
     SpeosClient,
     default_docker_channel,
     default_local_channel,
+    wait_until_healthy,
 )
 from ansys.speos.core.kernel.sensor_template_v2 import SensorTemplateLinkV2
 from ansys.speos.core.speos import Speos
 from tests.conftest import IS_DOCKER, SERVER_PORT
+
+
+def test_wait_until_healthy_accepts_unbounded_timeout(monkeypatch):
+    """A None timeout waits on the channel without arithmetic errors."""
+
+    class ReadyFuture:
+        def result(self, timeout=None):
+            assert timeout is None
+
+    monkeypatch.setattr(client_module.grpc, "channel_ready_future", lambda channel: ReadyFuture())
+
+    assert wait_until_healthy(channel=object(), timeout=None)
 
 
 def test_client_init(speos: Speos):
