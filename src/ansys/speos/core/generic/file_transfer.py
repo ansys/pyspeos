@@ -26,7 +26,7 @@ This module allows to transfer files to and from a server.
 """
 
 import datetime
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 import ansys.api.speos.file.v1.file_transfer_pb2 as file_transfer__v1__pb2
 import ansys.api.speos.file.v1.file_transfer_pb2_grpc as file_transfer__v1__pb2_grpc
@@ -179,9 +179,33 @@ class FileTransfer:
         for chunk in chunks:
             if first_chunk:
                 if self._is_gte_26r1 and chunk.file_name != "":
-                    file_path = download_location / chunk.file_name
+                    file_name = chunk.file_name
                 elif not self._is_gte_26r1 and metadata_file_name != "":
-                    file_path = download_location / metadata_file_name
+                    file_name = metadata_file_name
+                else:
+                    raise ValueError("The server did not provide a download file name.")
+
+                normalized_file_name = file_name.replace("\\", "/")
+                relative_path = PurePosixPath(normalized_file_name)
+                windows_path = PureWindowsPath(file_name)
+                if (
+                    not file_name
+                    or not relative_path.parts
+                    or relative_path.is_absolute()
+                    or windows_path.is_absolute()
+                    or windows_path.drive
+                    or ".." in relative_path.parts
+                ):
+                    raise ValueError(f"Invalid download file name: {file_name!r}")
+
+                download_root = download_location.resolve()
+                file_path = (download_root / Path(*relative_path.parts)).resolve()
+                try:
+                    file_path.relative_to(download_root)
+                except ValueError as exc:
+                    raise ValueError(f"Download path escapes destination: {file_name!r}") from exc
+
+                file_path.parent.mkdir(parents=True, exist_ok=True)
 
                 file = file_path.open("wb")
                 first_chunk = False

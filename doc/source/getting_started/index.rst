@@ -95,8 +95,7 @@ Any questions? Refer to :ref:`Q&A <ref_faq>` before submitting an issue.
    :maxdepth: 2
 
    docker/index
-   local/index
-   remote/index
+   launcher/index
    existing/index
    faq
 
