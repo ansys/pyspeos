@@ -115,8 +115,7 @@ class FileTransfer:
                 )
                 if e.args[0].details == err:
                     self._raise_incompatibility()
-
-            return file_transfer__v1__pb2.Upload_Response()
+                raise
 
     def upload_folder(
         self,
