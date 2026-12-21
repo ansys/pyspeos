@@ -47,7 +47,7 @@ Schema
 
 The schema shows different ways to use Speos capabilities:
 
-* via CADs / Labs / Viewers GUI
+* via CAD / Labs / Viewers GUI
 * via SpeosRPC server APIs
 
 .. mermaid::
