@@ -207,6 +207,10 @@ class Spectrum:
         -----
         **Do not instantiate this class yourself**, use set_sampled method available in
         Spectrum classes.
+
+        Wavelength and value samples are paired by index. Wavelengths must be strictly
+        increasing. The complete pair is validated when the spectrum is committed, so the two
+        arrays can be assigned separately.
         """
 
         def __init__(
@@ -558,6 +562,21 @@ class Spectrum:
         ansys.speos.core.spectrum.Spectrum
             Spectrum feature.
         """
+        if isinstance(self._type, Spectrum.Sampled):
+            wavelengths = self._spectrum.sampled.wavelengths
+            values = self._spectrum.sampled.values
+            if not wavelengths or not values:
+                raise ValueError("Sampled spectrum wavelengths and values must not be empty.")
+            if len(wavelengths) != len(values):
+                raise ValueError(
+                    "Sampled spectrum wavelengths and values must have the same length."
+                )
+            if any(
+                wavelength >= next_wavelength
+                for wavelength, next_wavelength in zip(wavelengths, wavelengths[1:])
+            ):
+                raise ValueError("Sampled spectrum wavelengths must be strictly increasing.")
+
         if self.spectrum_link is None:
             self.spectrum_link = self._client.spectrums().create(message=self._spectrum)
         elif self.spectrum_link.get() != self._spectrum:

@@ -199,7 +199,7 @@ class Intensity:
             return self
 
         @property
-        def exit_geometries(self) -> List[GeoRef]:
+        def exit_geometries(self) -> Optional[List[str]]:
             """Property of exit geometries.
 
             Parameters
@@ -211,11 +211,12 @@ class Intensity:
 
             Returns
             -------
-            List[ansys.speos.core.geo_ref.GeoRef]
-                List of GeoRef of geometries.
+            Optional[List[str]]
+                Native geometry paths, or ``None`` if no exit geometries are defined.
             """
             if self._library_props.HasField("exit_geometries"):
-                return self._library_props.exit_geometries.geo_paths
+                return list(self._library_props.exit_geometries.geo_paths)
+            return None
 
         @exit_geometries.setter
         def exit_geometries(

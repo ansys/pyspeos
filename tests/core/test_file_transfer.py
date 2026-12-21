@@ -74,6 +74,34 @@ def test_upload_file_reports_known_api_incompatibility(tmp_path, monkeypatch):
         file_transfer.upload_file(file_path)
 
 
+@pytest.mark.parametrize(
+    "file_name",
+    ["../outside.txt", "..\\outside.txt", "C:\\outside.txt", "/outside.txt"],
+)
+def test_chunks_to_file_rejects_paths_outside_download_location(tmp_path, file_name):
+    """Reject server filenames that could escape the download directory."""
+    file_transfer = FileTransfer.__new__(FileTransfer)
+    file_transfer._is_gte_26r1 = True
+    chunks = [SimpleNamespace(file_name=file_name, binary=b"content")]
+
+    with pytest.raises(ValueError, match="Invalid download file name"):
+        file_transfer._chunks_to_file(chunks, tmp_path, "")
+
+    assert not (tmp_path.parent / "outside.txt").exists()
+
+
+def test_chunks_to_file_writes_nested_relative_name(tmp_path):
+    """Allow a relative nested name while keeping its output under the destination."""
+    file_transfer = FileTransfer.__new__(FileTransfer)
+    file_transfer._is_gte_26r1 = True
+    chunks = [SimpleNamespace(file_name="nested/file.txt", binary=b"content")]
+
+    output_path = file_transfer._chunks_to_file(chunks, tmp_path, "")
+
+    assert output_path == tmp_path / "nested" / "file.txt"
+    assert output_path.read_bytes() == b"content"
+
+
 def test_transfer_file(speos: Speos):
     """Test to check file transfer."""
     file_transfer = FileTransfer(speos_client=speos.client)
