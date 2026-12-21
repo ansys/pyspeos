@@ -22,16 +22,59 @@
 
 """Test job."""
 
-import time
-
 import pytest
 
-from ansys.speos.core import LOG  # Global logger
 from ansys.speos.core.kernel.job import ProtoJob, messages as job_messages
-from ansys.speos.core.kernel.proto_message_utils import protobuf_message_to_str
 from ansys.speos.core.speos import Speos
 from tests.helper import clean_all_dbs, run_job_and_check_state
 from tests.kernel.test_scene import create_basic_scene
+
+
+class FakeJob:
+    """Minimal job stand-in for polling helper tests."""
+
+    def __init__(self, states):
+        """Initialize a job with the sequence of states to return."""
+        self.states = iter(states)
+        self.started = False
+        self.key = "fake-job"
+
+    def start(self):
+        """Mark the fake job as started."""
+        self.started = True
+
+    def get_state(self):
+        """Return the next protobuf job state."""
+        return job_messages.GetState_Response(state=next(self.states))
+
+    def get_error(self):
+        """Return a protobuf error message."""
+        return ProtoJob(name="test job failed")
+
+
+def test_run_job_and_check_state_waits_for_terminal_state():
+    """Polling should continue until the job finishes."""
+    job = FakeJob([job_messages.Job.State.RUNNING, job_messages.Job.State.FINISHED])
+
+    run_job_and_check_state(job, timeout=1, poll_interval=0)
+
+    assert job.started
+
+
+def test_run_job_and_check_state_times_out():
+    """Polling should stop after its configured timeout."""
+    job = FakeJob([job_messages.Job.State.RUNNING])
+
+    with pytest.raises(TimeoutError, match="fake-job.*last state: 1"):
+        run_job_and_check_state(job, timeout=0, poll_interval=0)
+
+
+def test_run_job_and_check_state_reports_job_error():
+    """An error state should provide an explicit failure."""
+    job = FakeJob([job_messages.Job.State.IN_ERROR])
+
+    with pytest.raises(RuntimeError, match="error state"):
+        run_job_and_check_state(job, timeout=1, poll_interval=0)
 
 
 def test_job(speos: Speos):
@@ -100,20 +143,7 @@ def test_job_actions(speos: Speos):
         )
     )
 
-    # Start job and check its state regularly
-    job_dir.start()
-    job_state_res = job_dir.get_state()
-    while (
-        job_state_res.state != job_messages.Job.State.FINISHED
-        and job_state_res.state != job_messages.Job.State.STOPPED
-        and job_state_res.state != job_messages.Job.State.IN_ERROR
-    ):
-        time.sleep(2)
-        job_state_res = job_dir.get_state()
-        LOG.info(protobuf_message_to_str(job_state_res))
-        if job_state_res.state == job_messages.Job.State.IN_ERROR:
-            LOG.error(protobuf_message_to_str(job_dir.get_error()))
-            assert False
+    run_job_and_check_state(job_dir)
 
     # Verify that results are generated
     assert len(job_dir.get_results().results) == 3

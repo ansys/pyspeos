@@ -75,27 +75,46 @@ def clean_all_dbs(speos_client: SpeosClient):
         item.delete()
 
 
-def run_job_and_check_state(job: JobLink):
-    """Run a job and wait for state changes.
+def run_job_and_check_state(job: JobLink, timeout: float = 600, poll_interval: float = 2):
+    """Run a job and wait for a terminal state.
 
     Parameters
     ----------
     job:  ansys.speos.core.kernel.job.JobLink
         Job to be run and validated
+    timeout : float, optional
+        Maximum time to wait for a terminal state, in seconds.
+    poll_interval : float, optional
+        Time between state checks, in seconds.
+
+    Raises
+    ------
+    RuntimeError
+        If the job enters an error state.
+    TimeoutError
+        If the job does not reach a terminal state before the timeout.
     """
     job.start()
-    job_state_res = job.get_state()
-    while (
-        job_state_res.state != job_messages.Job.State.FINISHED
-        and job_state_res.state != job_messages.Job.State.STOPPED
-        and job_state_res.state != job_messages.Job.State.IN_ERROR
-    ):
-        time.sleep(2)
+    deadline = time.monotonic() + timeout
+    while True:
         job_state_res = job.get_state()
         LOG.info(protobuf_message_to_str(job_state_res))
+        if job_state_res.state in (
+            job_messages.Job.State.FINISHED,
+            job_messages.Job.State.STOPPED,
+        ):
+            return
         if job_state_res.state == job_messages.Job.State.IN_ERROR:
-            LOG.error(protobuf_message_to_str(job.get_error()))
-            assert False
+            error = job.get_error()
+            LOG.error(protobuf_message_to_str(error))
+            raise RuntimeError(f"Job entered an error state: {protobuf_message_to_str(error)}")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(
+                f"Job {job.key} did not reach a terminal state within {timeout} seconds "
+                f"(last state: {job_state_res.state})."
+            )
+        time.sleep(min(poll_interval, remaining))
 
 
 def does_file_exist(path):
