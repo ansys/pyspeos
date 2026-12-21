@@ -78,7 +78,7 @@ doc = [
 quality = [
   "prek==0.6.0",
   "ruff==0.17.1",
-  "ty==1.2.0",
+  "ty==1.4.0",
 ]
 tests = [
     "psutil",
