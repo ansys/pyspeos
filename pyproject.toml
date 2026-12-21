@@ -76,9 +76,9 @@ doc = [
     "trame-client<4.1.5",
 ]
 quality = [
-  "prek==0.5.0",
+  "prek==0.6.0",
   "ruff==0.17.1",
-  "ty==0.0.49",
+  "ty==1.2.0",
 ]
 tests = [
     "psutil",
@@ -154,6 +154,7 @@ source = ["ansys.speos.core"]
 root = ["src", "examples"]
 
 [tool.ty.src]
+# geo_ref.py is intentionally included as the first enforced slice from the excluded core modules.
 exclude = [
     "src/ansys/speos/core/body.py",
     "src/ansys/speos/core/component.py",
@@ -162,7 +163,6 @@ exclude = [
     "src/ansys/speos/core/launcher.py",
     "src/ansys/speos/core/intensity.py",
     "src/ansys/speos/core/ground_plane.py",
-    "src/ansys/speos/core/geo_ref.py",
     "src/ansys/speos/core/logger.py",
     "src/ansys/speos/core/lxp.py",
     "src/ansys/speos/core/part.py",
@@ -184,7 +184,7 @@ exclude = [
 
 [tool.ty.rules]
 deprecated = "error"
-unresolved-import = "ignore"
+import-not-found = "ignore"
 
 [tool.coverage.report]
 show_missing = true
