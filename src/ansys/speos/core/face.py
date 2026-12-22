@@ -326,7 +326,7 @@ class Face:
             self.face_link.delete()
             self.face_link = None
 
-            if self in self._parent_body._geom_features:
+            if self._parent_body is not None and self in self._parent_body._geom_features:
                 self._parent_body._geom_features.remove(self)
 
         return self
