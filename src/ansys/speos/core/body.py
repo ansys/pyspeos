@@ -99,13 +99,14 @@ class Body:
         """
         import numpy as np
 
+        if self._visual_data is None:
+            raise ImportError(general_methods.GRAPHICS_ERROR)
         if self._visual_data.updated is True:
             return self._visual_data
         for feature_face in self._geom_features:
             vertices = np.array(feature_face._face.vertices).reshape(-1, 3)
             facets = np.array(feature_face._face.facets).reshape(-1, 3)
-            temp = np.full(facets.shape[0], 3)
-            temp = np.vstack(temp)
+            temp = np.full((facets.shape[0], 1), 3)
             facets = np.hstack((temp, facets))
             self._visual_data.add_data_mesh(vertices, facets)
         self._visual_data.updated = True
@@ -231,7 +232,7 @@ class Body:
         ansys.speos.core.body.Body
             Body feature.
         """
-        if general_methods._GRAPHICS_AVAILABLE:
+        if self._visual_data is not None:
             self._visual_data.updated = False
 
         # Commit faces contained in this body
@@ -360,7 +361,13 @@ class Body:
         return found_features
 
     def _fill_faces(self):
-        f_links = self._speos_client.get_items(keys=self._body.face_guids, item_type=FaceLink)
+        f_links = [
+            f_link
+            for f_link in self._speos_client.get_items(
+                keys=list(self._body.face_guids), item_type=FaceLink
+            )
+            if isinstance(f_link, FaceLink)
+        ]
         face_db = self._speos_client.faces()
         if face_db._is_batch_available:
             f_data_list = face_db.read_batch(refs=f_links)
