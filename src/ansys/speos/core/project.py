@@ -27,7 +27,7 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 import re
-from typing import TYPE_CHECKING, List, Mapping, Optional, Union
+from typing import TYPE_CHECKING, List, Mapping, Optional, Union, overload
 import uuid
 import warnings
 
@@ -707,6 +707,69 @@ class Project:
         self._features.append(feature)
         return feature
 
+    @overload
+    def create_simulation(
+        self,
+        name: str,
+        description: str = ...,
+        *,
+        feature_type: type[SimulationDirect] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[DirectSimulationParameters] = ...,
+    ) -> SimulationDirect: ...
+
+    @overload
+    def create_simulation(
+        self,
+        name: str,
+        description: str = ...,
+        *,
+        feature_type: type[SimulationInverse],
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[InverseSimulationParameters] = ...,
+    ) -> SimulationInverse: ...
+
+    @overload
+    def create_simulation(
+        self,
+        name: str,
+        description: str = ...,
+        *,
+        feature_type: type[SimulationInteractive],
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[InteractiveSimulationParameters] = ...,
+    ) -> SimulationInteractive: ...
+
+    @overload
+    def create_simulation(
+        self,
+        name: str,
+        description: str = ...,
+        *,
+        feature_type: type[SimulationVirtualBSDF],
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[VirtualBSDFSimulationParameters] = ...,
+    ) -> SimulationVirtualBSDF: ...
+
+    @overload
+    def create_simulation(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[
+            Union[
+                DirectSimulationParameters,
+                InteractiveSimulationParameters,
+                InverseSimulationParameters,
+                VirtualBSDFSimulationParameters,
+            ]
+        ] = ...,
+    ) -> Union[
+        SimulationDirect, SimulationInteractive, SimulationInverse, SimulationVirtualBSDF
+    ]: ...
+
     def create_simulation(
         self,
         name: str,
@@ -748,6 +811,13 @@ class Project:
         ansys.speos.core.simulation.SimulationInverse, \
         ansys.speos.core.simulation.SimulationVirtualBSDF]
             Simulation class instance
+
+        Notes
+        -----
+        Static type checkers infer the return type from ``feature_type``. For example,
+        ``create_simulation(name="Inv", feature_type=SimulationInverse)`` is typed as
+        :class:`~ansys.speos.core.simulation.SimulationInverse`. If ``feature_type`` is passed
+        positionally or as a variable of type ``type``, the union above is returned.
         """
         if metadata is None:
             metadata = {}
