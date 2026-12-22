@@ -331,9 +331,9 @@ def _geometry_snapshot(feature):
         feature.reset()
         message = deepcopy(feature._body)
         message.ClearField("face_guids")
-        for face in feature.faces:
-            face.reset()
-        return message, [deepcopy(face._face) for face in feature.faces]
+        for feature_face in feature.faces:
+            feature_face.reset()
+        return message, [deepcopy(feature_face._face) for feature_face in feature.faces]
     return [
         (
             child._name,
@@ -551,8 +551,10 @@ def test_transform_mesh_feature_preserves_faces(
         transformed = _surface_source_body(result)
         expected_instance = deepcopy(initial_instance)
         expected_geometries = expected_instance.surface_properties.exitance_constant_properties
-        for path, face in zip(expected_geometries.geo_paths, transformed.faces, strict=True):
-            path.geo_path = face.geo_path.to_native_link()
+        for path, transformed_face in zip(
+            expected_geometries.geo_paths, transformed.faces, strict=True
+        ):
+            path.geo_path = transformed_face.geo_path.to_native_link()
         assert _without_pose_and_identity(result._source_instance) == _without_pose_and_identity(
             expected_instance
         )
