@@ -117,7 +117,7 @@ class SOPTemplateLink(CrudItem):
         Parameters
         ----------
         vop_before_guid : str
-            VOP (Vector Optical Properties) before surface interaction.
+            VOP (Volume Optical Property) before surface interaction.
         vop_after_guid : str
             VOP after surface interaction.
         config : Optional[MetricsConfig]
