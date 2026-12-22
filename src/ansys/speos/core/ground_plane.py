@@ -155,7 +155,7 @@ class GroundPlane:
 
         return out_dict
 
-    def get(self, key: str = "") -> str | dict:
+    def get(self, key: str = "") -> str | dict | None:
         """Get dictionary corresponding to the ground plane - read only.
 
         Parameters
@@ -166,8 +166,9 @@ class GroundPlane:
 
         Returns
         -------
-        str | dict
+        str | dict | None
             Value found for the given key, or the full dictionary when *key* is empty.
+            ``None`` if the key is not found.
         """
         if key == "":
             return self._to_dict()
@@ -181,6 +182,7 @@ class GroundPlane:
             return content[0][1]
         info = proto_message_utils._flatten_dict(dict_var=self._to_dict())
         print("Used key: {} not found in key list: {}.".format(key, info.keys()))
+        return None
 
     def __str__(self):
         """Return the string representation of the ground plane property."""
