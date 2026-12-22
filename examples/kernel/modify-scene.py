@@ -38,7 +38,8 @@ from ansys.speos.core.kernel.client import (
     default_docker_channel,
 )
 from ansys.speos.core.kernel.scene import ProtoScene
-from ansys.speos.core.kernel.sensor_template import ProtoSensorTemplate
+from ansys.speos.core.kernel.sensor_template import ProtoSensorTemplate, SensorTemplateLink
+from ansys.speos.core.kernel.sensor_template_v2 import SensorTemplateLinkV2
 
 # -
 
@@ -135,6 +136,7 @@ new_distortion_file = str(
 
 # Retrieve SensorTemplateLink corresponding to camera_i_0.sensor_guid
 camera_t_0 = speos.client[camera_i_0.sensor_guid]
+assert isinstance(camera_t_0, (SensorTemplateLink, SensorTemplateLinkV2))  # verify it is a sensor
 
 # get() = retrieve datamodel corresponding to camera_t_0 from database
 camera_t_0_data = camera_t_0.get()
