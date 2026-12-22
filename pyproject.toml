@@ -156,7 +156,6 @@ root = ["src", "examples"]
 [tool.ty.src]
 # geo_ref.py is intentionally included as the first enforced slice from the excluded core modules.
 exclude = [
-    "src/ansys/speos/core/body.py",
     "src/ansys/speos/core/component.py",
     "src/ansys/speos/core/face.py",
     "src/ansys/speos/core/input_files/bsdf.py",

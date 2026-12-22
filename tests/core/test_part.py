@@ -542,6 +542,14 @@ def test_face_invalid_normals_raises(speos: Speos):
         f.normals = [0, 0, 1, 0, 0, 1]  # length mismatch with vertices
 
 
+def test_body_visual_data_without_graphics_raises_import_error():
+    """Body.visual_data should raise ImportError when graphics are not available."""
+    b = Body(speos_client=None, name="Standalone")
+    b._visual_data = None
+    with pytest.raises(ImportError, match="ansys-tools-visualization_interface"):
+        _ = b.visual_data
+
+
 @pytest.mark.supported_speos_versions(min=252)
 def test_vertices_data(speos: Speos):
     """Test vertices data implementation."""
