@@ -161,7 +161,6 @@ exclude = [
     "src/ansys/speos/core/face.py",
     "src/ansys/speos/core/input_files/bsdf.py",
     "src/ansys/speos/core/launcher.py",
-    "src/ansys/speos/core/intensity.py",
     "src/ansys/speos/core/ground_plane.py",
     "src/ansys/speos/core/logger.py",
     "src/ansys/speos/core/lxp.py",

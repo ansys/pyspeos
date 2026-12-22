@@ -25,7 +25,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import List, Mapping, Optional, Union, cast
+from typing import List, Mapping, Optional, Union
 
 import ansys.speos.core.body as body
 import ansys.speos.core.generic.general_methods as general_methods
@@ -40,7 +40,10 @@ from ansys.speos.core.generic.parameters import (
 )
 from ansys.speos.core.geo_ref import GeoRef
 from ansys.speos.core.kernel.client import SpeosClient
-from ansys.speos.core.kernel.intensity_template import ProtoIntensityTemplate
+from ansys.speos.core.kernel.intensity_template import (
+    IntensityTemplateLink,
+    ProtoIntensityTemplate,
+)
 from ansys.speos.core.kernel.proto_message_utils import protobuf_message_to_dict
 from ansys.speos.core.kernel.scene import ProtoScene
 from ansys.speos.core.proto_message_utils import dict_to_str
@@ -108,7 +111,10 @@ class Intensity:
                 # Default values
                 self.intensity_file_uri = default_parameters.intensity_file_uri
                 if default_parameters.exit_geometries is not None:
-                    self.exit_geometries = default_parameters.exit_geometries
+                    self.exit_geometries = [
+                        GeoRef.from_native_link(geo_path)
+                        for geo_path in default_parameters.exit_geometries
+                    ]
                 match default_parameters.orientation_type:
                     case IntensityOrientationType.normal_to_uv:
                         self.set_orientation_normal_to_uv_map()
@@ -168,7 +174,7 @@ class Intensity:
             """
             if not self._library_props.HasField("axis_system"):
                 raise ValueError("There is no axis system defined yet.")
-            return self._library_props.axis_system.values
+            return list(self._library_props.axis_system.values)
 
         @orientation_axis_system.setter
         def orientation_axis_system(self, value: List[float]) -> None:
@@ -372,7 +378,7 @@ class Intensity:
             axis_system : List[float]
                 Orientation of the intensity distribution [Ox Oy Oz Xx Xy Xz Yx Yy Yz Zx Zy Zz].
             """
-            return self._gaussian_props.axis_system
+            return list(self._gaussian_props.axis_system)
 
         @axis_system.setter
         def axis_system(self, axis_system: Optional[List[float]] = None) -> None:
@@ -479,7 +485,7 @@ class Intensity:
         key: str = "",
     ) -> None:
         self._client = speos_client
-        self.intensity_template_link = None
+        self.intensity_template_link: Optional[IntensityTemplateLink] = None
         """Link object for the intensity template in database."""
 
         if metadata is None:
@@ -505,8 +511,11 @@ class Intensity:
             self.set_cos().n = 1  # By default will be lambertian (cos with N =1)
         else:
             # Retrieve IntensityTemplate
-            self.intensity_template_link = speos_client[key]
-            self._intensity_template = self.intensity_template_link.get()
+            intensity_template_link = speos_client[key]
+            if not isinstance(intensity_template_link, IntensityTemplateLink):
+                raise ValueError(f"Key {key!r} does not correspond to an intensity template.")
+            self.intensity_template_link = intensity_template_link
+            self._intensity_template = intensity_template_link.get()
 
     def set_library(self) -> Intensity.Library:
         """Set the intensity as library.
@@ -532,7 +541,7 @@ class Intensity:
             )
         else:
             # Happens in case of feature reset (to be sure to always modify correct data)
-            library_type = cast(Intensity.Library, self._type)
+            library_type = self._type
             if (
                 library_type._library is not self._intensity_template.library
                 or library_type._library_props is not self._intensity_properties.library_properties
@@ -563,7 +572,7 @@ class Intensity:
             )
         else:
             # Happens in case of feature reset (to be sure to always modify correct data)
-            cos_type = cast(Intensity.Cos, self._type)
+            cos_type = self._type
             if cos_type._cos is not self._intensity_template.cos:
                 cos_type._cos = self._intensity_template.cos
         if self._intensity_properties.HasField("properties"):
@@ -594,7 +603,7 @@ class Intensity:
             )
         else:
             # Happens in case of feature reset (to be sure to always modify correct data)
-            gaussian_type = cast(Intensity.Gaussian, self._type)
+            gaussian_type = self._type
             if (
                 gaussian_type._gaussian is not self._intensity_template.gaussian
                 or gaussian_type._gaussian_props
