@@ -23,6 +23,7 @@
 """Test basic using part/body/face."""
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -540,6 +541,17 @@ def test_face_invalid_normals_raises(speos: Speos):
     f.vertices = [0, 0, 0, 1, 0, 0, 0, 1, 0]
     with pytest.raises(ValueError):
         f.normals = [0, 0, 1, 0, 0, 1]  # length mismatch with vertices
+
+
+def test_face_delete_without_parent_body():
+    """Face.delete should not fail when the face has no parent body."""
+    deleted = []
+    f = Face(speos_client=None, name="Standalone")
+    f.face_link = SimpleNamespace(key="face_guid", delete=lambda: deleted.append(True))
+
+    assert f.delete() is f
+    assert deleted == [True]
+    assert f.face_link is None
 
 
 @pytest.mark.supported_speos_versions(min=252)
