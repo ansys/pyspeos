@@ -122,7 +122,7 @@ from copy import copy
 from datetime import datetime
 import logging
 import sys
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, Any, Optional, Union
 import weakref
 
 if TYPE_CHECKING:
@@ -181,6 +181,7 @@ class PySpeosCustomAdapter(logging.LoggerAdapter):
     )
     file_handler = None
     stdout_handler = None
+    extra: Any  # Weak proxy to the speos client instance, used to retrieve its name.
 
     def __init__(self, logger, extra=None):
         """Initialize the logger adapter."""
@@ -381,7 +382,7 @@ class Logger:
 
     file_handler = None
     std_out_handler = None
-    _level = logging.DEBUG
+    _level: Union[int, str] = logging.DEBUG
     _instances = {}
 
     def __init__(
@@ -478,17 +479,18 @@ class Logger:
         ``pyspeos_global`` logger and the new one.
         """
         logger = logging.getLogger(suffix)
-        logger.std_out_handler = None
-        logger.file_handler = None
+        # Handler references are attached dynamically for PySpeosCustomAdapter.
+        setattr(logger, "std_out_handler", None)
+        setattr(logger, "file_handler", None)
 
-        if self.logger.hasHandlers:
+        if self.logger.hasHandlers():
             for each_handler in self.logger.handlers:
                 new_handler = copy(each_handler)
 
                 if each_handler == self.file_handler:
-                    logger.file_handler = new_handler
+                    setattr(logger, "file_handler", new_handler)
                 elif each_handler == self.std_out_handler:
-                    logger.std_out_handler = new_handler
+                    setattr(logger, "std_out_handler", new_handler)
 
                 if level and isinstance(level, str):
                     # The logger handlers are copied and changed the loglevel is
@@ -536,7 +538,7 @@ class Logger:
             Logger class.
         """
         name = self.logger.name + "." + suffix
-        self._instances[name] = self._make_child_logger(self, name, level)
+        self._instances[name] = self._make_child_logger(name, level)
         return self._instances[name]
 
     def add_instance_logger(
@@ -639,7 +641,7 @@ def addfile_handler(logger, filename=FILE_NAME, level=LOG_LEVEL, write_headers=F
         logger.file_handler = file_handler
         logger.addHandler(file_handler)
 
-    if write_headers:
+    if write_headers and file_handler.stream is not None:
         file_handler.stream.write(NEW_SESSION_HEADER)
         file_handler.stream.write(DEFAULT_FILE_HEADER)
 

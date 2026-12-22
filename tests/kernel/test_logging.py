@@ -305,3 +305,19 @@ def test_log_to_file(tmp_path_factory: pytest.TempPathFactory):
         text = "".join(fid.readlines())
 
     assert file_msg_debug in text
+
+
+def test_add_child_logger():
+    """Test that a child logger is created with copied handlers and the given level."""
+    child = LOG.add_child_logger("child_test", level="INFO")
+    try:
+        assert isinstance(child, deflogging.Logger)
+        assert child.name == f"{LOG.logger.name}.child_test"
+        assert child.level == deflogging.INFO
+        assert LOG[child.name] is child
+        assert len(child.handlers) == len(LOG.logger.handlers)
+        assert hasattr(child, "file_handler")
+        assert hasattr(child, "std_out_handler")
+    finally:
+        LOG._instances.pop(child.name, None)
+        child.handlers.clear()
