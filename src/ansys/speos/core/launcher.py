@@ -52,7 +52,7 @@ except ModuleNotFoundError:  # pragma: no cover
     _HAS_PIM = False
 
 
-def launch_speos(version: str = None) -> Speos:
+def launch_speos(version: Optional[str] = None) -> Speos:
     """Start the Speos Service remotely using the product instance management API.
 
     Prerequisite : product instance management configured.
@@ -67,15 +67,22 @@ def launch_speos(version: str = None) -> Speos:
     -------
     ansys.speos.core.speos.Speos
         An instance of the Speos Service.
+
+    Raises
+    ------
+    RuntimeError
+        When the product instance management API is not configured.
     """
     if not _HAS_PIM:  # pragma: no cover
         raise ModuleNotFoundError(
             "The package 'ansys-platform-instancemanagement' is required to use this function."
         )
 
-    if pypim.is_configured():
-        LOGGER.info("Starting Speos service remotely. The startup configuration will be ignored.")
-        return launch_remote_speos(version)
+    if not pypim.is_configured():
+        raise RuntimeError("The product instance management API (PyPIM) is not configured.")
+
+    LOGGER.info("Starting Speos service remotely. The startup configuration will be ignored.")
+    return launch_remote_speos(version)
 
 
 def _resolve_speos_rpc_version_path(
@@ -146,7 +153,7 @@ def _resolve_speos_rpc_version_path(
 
 
 def launch_remote_speos(
-    version: str = None,
+    version: Optional[str] = None,
 ) -> Speos:
     """Start the Speos Service remotely using the product instance management API.
 
@@ -266,13 +273,13 @@ def launch_local_speos_rpc_server(
     # --- resolve log file -------------------------------------------------
     if logfile_loc:
         logfile = Path(logfile_loc)
-        logfile_loc = logfile.parent if logfile.is_file() else Path(logfile_loc)
-        logfile = logfile_loc / "speos_rpc.log" if not logfile.is_file() else logfile
+        log_dir = logfile.parent if logfile.is_file() else Path(logfile_loc)
+        logfile = log_dir / "speos_rpc.log" if not logfile.is_file() else logfile
     else:
-        logfile_loc = Path(tempfile.gettempdir()) / ".ansys"
-        logfile = logfile_loc / "speos_rpc.log"
+        log_dir = Path(tempfile.gettempdir()) / ".ansys"
+        logfile = log_dir / "speos_rpc.log"
 
-    logfile_loc.mkdir(exist_ok=True)
+    log_dir.mkdir(exist_ok=True)
 
     # --- resolve transport option -----------------------------------------
     if use_insecure:
@@ -293,8 +300,8 @@ def launch_local_speos_rpc_server(
         f"-l{str(logfile)}",
         transport_option,
     ]
-    out_fd, _ = tempfile.mkstemp(suffix="speos_out.txt", dir=logfile_loc)
-    err_fd, _ = tempfile.mkstemp(suffix="speos_err.txt", dir=logfile_loc)
+    out_fd, _ = tempfile.mkstemp(suffix="speos_out.txt", dir=log_dir)
+    err_fd, _ = tempfile.mkstemp(suffix="speos_err.txt", dir=log_dir)
     try:
         server_process = subprocess.Popen(command, stdout=out_fd, stderr=err_fd)  # nosec B603
     finally:
