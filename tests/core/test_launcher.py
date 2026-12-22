@@ -28,6 +28,7 @@ from unittest import mock
 import psutil
 import pytest
 
+from ansys.speos.core import launcher
 from ansys.speos.core.generic.constants import DEFAULT_VERSION
 from ansys.speos.core.kernel.client import SpeosClient
 from ansys.speos.core.kernel.grpc.transport_options import (
@@ -132,3 +133,15 @@ def test_transport_options():
     kwargs_wnua = to_wnua._to_cyberchannel_kwargs()
     assert kwargs_wnua["host"] == "localhost"
     assert kwargs_wnua["port"] == 50051
+
+
+def test_launch_speos_requires_configured_pypim():
+    """launch_speos raises when PyPIM is not configured instead of returning None."""
+    pypim = mock.Mock()
+    pypim.is_configured.return_value = False
+    with (
+        mock.patch.object(launcher, "_HAS_PIM", True),
+        mock.patch.object(launcher, "pypim", pypim, create=True),
+        pytest.raises(RuntimeError, match="PyPIM"),
+    ):
+        launcher.launch_speos()
