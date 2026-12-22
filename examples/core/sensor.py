@@ -444,8 +444,8 @@ if server_version_checker.is_version_supported(2027, 1, 0):
 
     # **Customise the sensor**
     #
-    # The sensor is positioned with an observer point, a target point and a top direction.
-    # The focal length is the distance between the observer and the target points.
+    # The sensor is positioned with an eye point, a target point and a top direction.
+    # The focal length is the distance between the eye and the target points.
 
     sensor_eye.set_type_spectral()
     sensor_eye.wavelength_sampling = 25
@@ -453,7 +453,7 @@ if server_version_checker.is_version_supported(2027, 1, 0):
     eye_fov = sensor_eye.set_dimensions()
     eye_fov.x_sampling = 1200
     eye_fov.y_sampling = 600
-    sensor_eye.observer_point = [0, 0, 0]
+    sensor_eye.eye_point = [0, 0, 0]
     sensor_eye.target_point = [0, 0, 500]
     sensor_eye.top_direction = [0, 1, 0]
     sensor_eye.set_layer_type_source()
