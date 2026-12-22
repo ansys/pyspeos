@@ -177,7 +177,6 @@ exclude = [
     "src/ansys/speos/core/kernel",
     "src/ansys/speos/core/workflow",
     "examples/core",
-    "examples/kernel",
     "examples/workflow",
     "tests",
 ]
