@@ -27,6 +27,9 @@ from pathlib import Path
 import pytest
 
 from ansys.speos.core import GeoRef, Intensity, Speos
+from ansys.speos.core.generic.parameters import IntensityLibraryParameters
+from ansys.speos.core.kernel.intensity_template import ProtoIntensityTemplate
+from ansys.speos.core.kernel.scene import ProtoScene
 from tests.conftest import test_path
 
 
@@ -263,3 +266,19 @@ def test_delete_intensity(speos: Speos):
     assert intensity1.intensity_template_link is None
     assert intensity1._intensity_template.HasField("library")
     assert intensity1._intensity_properties.HasField("library_properties")
+
+
+def test_library_default_exit_geometries():
+    """Library default parameters accept exit geometries given as geometry paths."""
+    library = Intensity.Library(
+        library=ProtoIntensityTemplate.Library(),
+        library_props=ProtoScene.SourceInstance.IntensityProperties.LibraryProperties(),
+        default_parameters=IntensityLibraryParameters(exit_geometries=["Body.1/Face.1", "Body.2"]),
+    )
+    assert library.exit_geometries == ["Body.1/Face.1", "Body.2"]
+
+
+def test_intensity_from_invalid_key_raises():
+    """Creating an intensity from a key that is not an intensity template raises."""
+    with pytest.raises(ValueError, match="does not correspond to an intensity template"):
+        Intensity(speos_client={"unknown_key": None}, name="Intensity.1", key="unknown_key")
