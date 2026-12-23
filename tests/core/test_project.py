@@ -731,7 +731,7 @@ def test_creation_errors(speos: Speos):
         p.create_source(name="test", feature_type=SensorRadiance)
 
     with pytest.raises(TypeError, match="Requested feature"):
-        p.create_simulation(name="test", feature_type=SensorIrradiance)
+        p.create_simulation(name="test", feature_type=SensorIrradiance)  # ty: ignore[no-matching-overload]
 
     with pytest.raises(TypeError, match="Irradiance3DSensorParameters"):
         p.create_sensor(
@@ -819,14 +819,14 @@ def test_creation_errors(speos: Speos):
         )
 
     with pytest.raises(TypeError, match="DirectSimulationParameters"):
-        p.create_simulation(
+        p.create_simulation(  # ty: ignore[no-matching-overload]
             name="simulation",
             feature_type=SimulationDirect,
             parameters=IrradianceSensorParameters(),
         )
 
     with pytest.raises(TypeError, match="InverseSimulationParameters"):
-        p.create_simulation(
+        p.create_simulation(  # ty: ignore[no-matching-overload]
             name="simulation",
             feature_type=SimulationInverse,
             parameters=IrradianceSensorParameters(),

@@ -712,7 +712,6 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
         feature_type: type[SimulationDirect] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[DirectSimulationParameters] = ...,
@@ -723,8 +722,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SimulationInverse],
+        feature_type: type[SimulationInverse] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[InverseSimulationParameters] = ...,
     ) -> SimulationInverse: ...
@@ -734,8 +732,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SimulationInteractive],
+        feature_type: type[SimulationInteractive] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[InteractiveSimulationParameters] = ...,
     ) -> SimulationInteractive: ...
@@ -745,30 +742,10 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SimulationVirtualBSDF],
+        feature_type: type[SimulationVirtualBSDF] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[VirtualBSDFSimulationParameters] = ...,
     ) -> SimulationVirtualBSDF: ...
-
-    @overload
-    def create_simulation(
-        self,
-        name: str,
-        description: str = ...,
-        feature_type: type = ...,
-        metadata: Optional[Mapping[str, str]] = ...,
-        parameters: Optional[
-            Union[
-                DirectSimulationParameters,
-                InteractiveSimulationParameters,
-                InverseSimulationParameters,
-                VirtualBSDFSimulationParameters,
-            ]
-        ] = ...,
-    ) -> Union[
-        SimulationDirect, SimulationInteractive, SimulationInverse, SimulationVirtualBSDF
-    ]: ...
 
     def create_simulation(
         self,
@@ -816,8 +793,9 @@ class Project:
         -----
         Static type checkers infer the return type from ``feature_type``. For example,
         ``create_simulation(name="Inv", feature_type=SimulationInverse)`` is typed as
-        :class:`~ansys.speos.core.simulation.SimulationInverse`. If ``feature_type`` is passed
-        positionally or as a variable of type ``type``, the union above is returned.
+        :class:`~ansys.speos.core.simulation.SimulationInverse`. A ``parameters`` object that does
+        not match ``feature_type`` is reported as a type error, as it raises a
+        ``TypeError`` at runtime.
         """
         if metadata is None:
             metadata = {}
