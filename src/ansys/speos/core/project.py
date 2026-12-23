@@ -27,7 +27,7 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 import re
-from typing import TYPE_CHECKING, List, Mapping, Optional, Union
+from typing import TYPE_CHECKING, List, Mapping, Optional, Union, overload
 import uuid
 import warnings
 
@@ -843,6 +843,106 @@ class Project:
         self._features.append(feature)
         return feature
 
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SensorIrradiance] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[IrradianceSensorParameters] = ...,
+    ) -> SensorIrradiance: ...
+
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SensorXMPIntensity] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[IntensityXMPSensorParameters] = ...,
+    ) -> SensorXMPIntensity: ...
+
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SensorRadiance] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[RadianceSensorParameters] = ...,
+    ) -> SensorRadiance: ...
+
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SensorCamera] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[CameraSensorParameters] = ...,
+    ) -> SensorCamera: ...
+
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[Sensor3DIrradiance] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[Irradiance3DSensorParameters] = ...,
+    ) -> Sensor3DIrradiance: ...
+
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SensorImmersive] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[ImmersiveSensorParameters] = ...,
+    ) -> SensorImmersive: ...
+
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SensorObserver] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[ObserverSensorParameters] = ...,
+    ) -> SensorObserver: ...
+
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[Sensor3DEnergyDensity] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[EnergyDensity3DSensorParameters] = ...,
+    ) -> Sensor3DEnergyDensity: ...
+
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SensorPolarIntensity] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[PolarIntensitySensorParameters] = ...,
+    ) -> SensorPolarIntensity: ...
+
+    @overload
+    def create_sensor(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SensorHumanEye] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[HumanEyeSensorParameters] = ...,
+    ) -> SensorHumanEye: ...
+
     def create_sensor(
         self,
         name: str,
@@ -922,6 +1022,14 @@ class Project:
         ansys.speos.core.sensor.SensorObserver, ansys.speos.core.sensor.SensorHumanEye, \
         ansys.speos.core.sensor.Sensor3DEnergyDensity]
             Sensor class instance.
+
+        Notes
+        -----
+        Static type checkers infer the return type from ``feature_type``. For example,
+        ``create_sensor(name="Cam", feature_type=SensorCamera)`` is typed as
+        :class:`~ansys.speos.core.sensor.SensorCamera`. A ``parameters`` object that does
+        not match ``feature_type`` is reported as a type error, as it raises a
+        ``TypeError`` at runtime.
         """
         if metadata is None:
             metadata = {}

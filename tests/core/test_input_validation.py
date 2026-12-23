@@ -407,10 +407,7 @@ def test_sensor_setters_validate_inputs(speos: Speos) -> None:
     """Sensor helpers should validate invalid scalar inputs on real backend objects."""
     project = Project(speos=speos)
 
-    camera = cast(
-        SensorCamera,
-        cast(object, project.create_sensor(name="Validation.Camera", feature_type=SensorCamera)),
-    )
+    camera = project.create_sensor(name="Validation.Camera", feature_type=SensorCamera)
     with pytest.raises(TypeError, match="Value must be an integer."):
         camera.lxp_path_number = cast(Any, 1.5)
     with pytest.raises(ValueError, match="Value must be greater than 0."):
@@ -434,13 +431,7 @@ def test_sensor_setters_validate_inputs(speos: Speos) -> None:
     with pytest.raises(ValueError, match="sampling must be greater than 0."):
         wavelengths_range.sampling = cast(Any, -1)
 
-    irradiance = cast(
-        SensorIrradiance,
-        cast(
-            object,
-            project.create_sensor(name="Validation.Irradiance", feature_type=SensorIrradiance),
-        ),
-    )
+    irradiance = project.create_sensor(name="Validation.Irradiance", feature_type=SensorIrradiance)
     dimensions = irradiance.set_dimensions()
     with pytest.raises(ValueError, match="A scalar must be finite."):
         dimensions.x_start = cast(Any, float("inf"))
@@ -488,13 +479,7 @@ def test_sensor_setters_validate_inputs(speos: Speos) -> None:
 def test_observer_sensor_setters_validate_inputs(speos: Speos) -> None:
     """Observer sensor angular range setters should validate real backend inputs."""
     project = Project(speos=speos)
-    observer = cast(
-        SensorObserver,
-        cast(
-            object,
-            project.create_sensor(name="Validation.Observer", feature_type=SensorObserver),
-        ),
-    )
+    observer = project.create_sensor(name="Validation.Observer", feature_type=SensorObserver)
     dimensions = observer.set_angular_range()
 
     with pytest.raises(ValueError, match="A scalar must be finite."):

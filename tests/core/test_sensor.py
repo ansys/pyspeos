@@ -293,7 +293,7 @@ def test_energy_density_validation(speos: Speos):
             sensor_v2_pb2.SensorTemplate.EnergyDensity.Dimensions3D()
         )
     with pytest.raises(TypeError, match="EnergyDensity3DSensorParameters"):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="WrongEnergyDensityParameters",
             feature_type=Sensor3DEnergyDensity,
             parameters=IrradianceSensorParameters(),
@@ -2938,7 +2938,10 @@ def test_create_3d_irradiance_sensor(speos: Speos, sensor_template_version):
         SensorRadiance,
     ],
 )
-def test_sensor_result_file_name(speos: Speos, sensor_type: type[BaseSensor]):
+def test_sensor_result_file_name(
+    speos: Speos,
+    sensor_type: type[SensorXMPIntensity] | type[SensorIrradiance] | type[SensorRadiance],
+):
     """Persist and reset the shared result filename on real sensor instances."""
     p = Project(speos=speos)
     ssr = p.create_sensor(name="ResultFileName", feature_type=sensor_type)
@@ -4527,7 +4530,7 @@ def test_immersive_sensor_wrong_parameters(speos: Speos, sensor_template_version
     p = Project(speos=speos)
 
     with pytest.raises(TypeError, match="ImmersiveSensorParameters"):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="Immersive.WrongParam",
             feature_type=SensorImmersive,
             parameters=IrradianceSensorParameters(),
@@ -5198,7 +5201,7 @@ def test_create_polar_intensity_sensor_from_parameters(speos: Speos, sensor_temp
     import pytest as _pytest
 
     with _pytest.raises(TypeError):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="ShouldFail",
             feature_type=SensorPolarIntensity,
             parameters=IrradianceSensorParameters(),
@@ -5837,7 +5840,7 @@ def test_human_eye_sensor_with_parameters_dataclass(speos: Speos):
     assert sensor_he.layer == LayerTypes.by_source
 
     with pytest.raises(TypeError, match="HumanEyeSensorParameters"):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="HumanEye.WrongParams",
             feature_type=SensorHumanEye,
             parameters=ObserverSensorParameters(),

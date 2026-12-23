@@ -725,7 +725,7 @@ def test_creation_errors(speos: Speos):
     p = Project(speos=speos)
 
     with pytest.raises(TypeError, match="Requested feature"):
-        p.create_sensor(name="test", feature_type=SourceSurface)
+        p.create_sensor(name="test", feature_type=SourceSurface)  # ty: ignore[no-matching-overload]
 
     with pytest.raises(TypeError, match="Requested feature"):
         p.create_source(name="test", feature_type=SensorRadiance)
@@ -734,36 +734,36 @@ def test_creation_errors(speos: Speos):
         p.create_simulation(name="test", feature_type=SensorIrradiance)
 
     with pytest.raises(TypeError, match="Irradiance3DSensorParameters"):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="Sensor3D", feature_type=Sensor3DIrradiance, parameters=RadianceSensorParameters()
         )
     with pytest.raises(TypeError, match="RadianceSensorParameters"):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="radiance_sensor",
             feature_type=SensorRadiance,
             parameters=IrradianceSensorParameters(),
         )
     with pytest.raises(TypeError, match="IrradianceSensorParameters"):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="irradiance_sensor",
             feature_type=SensorIrradiance,
             parameters=RadianceSensorParameters(),
         )
     with pytest.raises(TypeError, match="PolarIntensitySensorParameters"):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="irradiance_sensor",
             feature_type=SensorPolarIntensity,
             parameters=RadianceSensorParameters(),
         )
     with pytest.raises(TypeError, match="CameraSensorParameters"):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="irradiance_sensor",
             feature_type=SensorCamera,
             parameters=RadianceSensorParameters(),
         )
 
     with pytest.raises(TypeError, match="ObserverSensorParameters"):
-        p.create_sensor(
+        p.create_sensor(  # ty: ignore[no-matching-overload]
             name="irradiance_sensor",
             feature_type=SensorObserver,
             parameters=RadianceSensorParameters(),
