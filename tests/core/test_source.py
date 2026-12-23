@@ -227,7 +227,7 @@ def test_create_luminaire_source(speos: Speos):
         match="Incorrect parameter dataclass provided "
         + f"{str(type(SurfaceSourceParameters()))} instead of LuminaireSourceParameters",
     ):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="Luminaire.2", feature_type=SourceLuminaire, parameters=SurfaceSourceParameters()
         )
 
@@ -522,7 +522,7 @@ def test_create_surface_source(speos: Speos):
         match="Incorrect parameter dataclass provided "
         + f"{str(type(RayFileSourceParameters()))} instead of SurfaceSourceParameters",
     ):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="Luminaire.2", feature_type=SourceSurface, parameters=RayFileSourceParameters()
         )
 
@@ -821,7 +821,7 @@ def test_create_rayfile_source(speos: Speos):
         match="Incorrect parameter dataclass provided "
         + f"{str(type(LuminaireSourceParameters()))} instead of RayFileSourceParameters",
     ):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="Luminaire.2", feature_type=SourceRayFile, parameters=LuminaireSourceParameters()
         )
 
@@ -1313,7 +1313,7 @@ def test_create_cie_standard_general_sky_source(speos: Speos):
         + f"{str(type(LuminaireSourceParameters()))}"
         + " instead of AmbientCieStandardGeneralSkyParameters",
     ):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="Luminaire.2",
             feature_type=SourceAmbientCieStandardGeneralSky,
             parameters=LuminaireSourceParameters(),
@@ -1469,7 +1469,7 @@ def test_create_us_standard_source(speos: Speos):
         + f"{str(type(LuminaireSourceParameters()))}"
         + " instead of AmbientUsStandardParameters",
     ):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="UsStandard.invalid",
             feature_type=SourceAmbientUsStandard,
             parameters=LuminaireSourceParameters(),
@@ -1775,7 +1775,7 @@ def test_create_environment_source(speos: Speos):
         match="Incorrect parameter dataclass provided "
         + f"{str(type(LuminaireSourceParameters()))} instead of AmbientEnvironmentParameters",
     ):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="Luminaire.2",
             feature_type=SourceAmbientEnvironment,
             parameters=LuminaireSourceParameters(),

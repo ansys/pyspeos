@@ -431,7 +431,6 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
         feature_type: type[SourceSurface] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[SurfaceSourceParameters] = ...,
@@ -442,8 +441,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceRayFile],
+        feature_type: type[SourceRayFile] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[RayFileSourceParameters] = ...,
     ) -> SourceRayFile: ...
@@ -453,8 +451,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceLuminaire],
+        feature_type: type[SourceLuminaire] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[LuminaireSourceParameters] = ...,
     ) -> SourceLuminaire: ...
@@ -464,8 +461,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceThermic],
+        feature_type: type[SourceThermic] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[ThermicSourceParameters] = ...,
     ) -> SourceThermic: ...
@@ -475,8 +471,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceAmbientCieStandardOvercastSky],
+        feature_type: type[SourceAmbientCieStandardOvercastSky] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[AmbientCieStandardOvercastSkyParameters] = ...,
     ) -> SourceAmbientCieStandardOvercastSky: ...
@@ -486,8 +481,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceAmbientNaturalLight],
+        feature_type: type[SourceAmbientNaturalLight] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[AmbientNaturalLightParameters] = ...,
     ) -> SourceAmbientNaturalLight: ...
@@ -497,8 +491,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceAmbientUsStandard],
+        feature_type: type[SourceAmbientUsStandard] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[AmbientUsStandardParameters] = ...,
     ) -> SourceAmbientUsStandard: ...
@@ -508,8 +501,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceAmbientEnvironment],
+        feature_type: type[SourceAmbientEnvironment] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[AmbientEnvironmentParameters] = ...,
     ) -> SourceAmbientEnvironment: ...
@@ -519,8 +511,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceAmbientUniform],
+        feature_type: type[SourceAmbientUniform] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[AmbientUniformParameters] = ...,
     ) -> SourceAmbientUniform: ...
@@ -530,8 +521,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceAmbientCieStandardGeneralSky],
+        feature_type: type[SourceAmbientCieStandardGeneralSky] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[AmbientCieStandardGeneralSkyParameters] = ...,
     ) -> SourceAmbientCieStandardGeneralSky: ...
@@ -541,47 +531,10 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SourceDisplay],
+        feature_type: type[SourceDisplay] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[DisplayParameters] = ...,
     ) -> SourceDisplay: ...
-
-    @overload
-    def create_source(
-        self,
-        name: str,
-        description: str = ...,
-        feature_type: type = ...,
-        metadata: Optional[Mapping[str, str]] = ...,
-        parameters: Optional[
-            Union[
-                LuminaireSourceParameters,
-                SurfaceSourceParameters,
-                RayFileSourceParameters,
-                ThermicSourceParameters,
-                AmbientCieStandardOvercastSkyParameters,
-                AmbientNaturalLightParameters,
-                AmbientUsStandardParameters,
-                AmbientEnvironmentParameters,
-                AmbientUniformParameters,
-                AmbientCieStandardGeneralSkyParameters,
-                DisplayParameters,
-            ]
-        ] = ...,
-    ) -> Union[
-        SourceSurface,
-        SourceRayFile,
-        SourceLuminaire,
-        SourceAmbientCieStandardOvercastSky,
-        SourceAmbientNaturalLight,
-        SourceAmbientUsStandard,
-        SourceAmbientEnvironment,
-        SourceAmbientUniform,
-        SourceAmbientCieStandardGeneralSky,
-        SourceDisplay,
-        SourceThermic,
-    ]: ...
 
     def create_source(
         self,
@@ -670,8 +623,9 @@ class Project:
         -----
         Static type checkers infer the return type from ``feature_type``. For example,
         ``create_source(name="Lum", feature_type=SourceLuminaire)`` is typed as
-        :class:`~ansys.speos.core.source.SourceLuminaire`. If ``feature_type`` is passed
-        positionally or as a variable of type ``type``, the union above is returned.
+        :class:`~ansys.speos.core.source.SourceLuminaire`. A ``parameters`` object that does
+        not match ``feature_type`` is reported as a type error, as it raises a
+        ``TypeError`` at runtime.
         """
         if metadata is None:
             metadata = {}
