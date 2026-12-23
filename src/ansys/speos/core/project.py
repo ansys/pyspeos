@@ -848,7 +848,6 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
         feature_type: type[SensorIrradiance] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[IrradianceSensorParameters] = ...,
@@ -859,8 +858,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SensorXMPIntensity],
+        feature_type: type[SensorXMPIntensity] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[IntensityXMPSensorParameters] = ...,
     ) -> SensorXMPIntensity: ...
@@ -870,8 +868,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SensorRadiance],
+        feature_type: type[SensorRadiance] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[RadianceSensorParameters] = ...,
     ) -> SensorRadiance: ...
@@ -881,8 +878,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SensorCamera],
+        feature_type: type[SensorCamera] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[CameraSensorParameters] = ...,
     ) -> SensorCamera: ...
@@ -892,8 +888,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[Sensor3DIrradiance],
+        feature_type: type[Sensor3DIrradiance] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[Irradiance3DSensorParameters] = ...,
     ) -> Sensor3DIrradiance: ...
@@ -903,8 +898,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SensorImmersive],
+        feature_type: type[SensorImmersive] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[ImmersiveSensorParameters] = ...,
     ) -> SensorImmersive: ...
@@ -914,8 +908,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SensorObserver],
+        feature_type: type[SensorObserver] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[ObserverSensorParameters] = ...,
     ) -> SensorObserver: ...
@@ -925,8 +918,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[Sensor3DEnergyDensity],
+        feature_type: type[Sensor3DEnergyDensity] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[EnergyDensity3DSensorParameters] = ...,
     ) -> Sensor3DEnergyDensity: ...
@@ -936,8 +928,7 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SensorPolarIntensity],
+        feature_type: type[SensorPolarIntensity] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[PolarIntensitySensorParameters] = ...,
     ) -> SensorPolarIntensity: ...
@@ -947,45 +938,10 @@ class Project:
         self,
         name: str,
         description: str = ...,
-        *,
-        feature_type: type[SensorHumanEye],
+        feature_type: type[SensorHumanEye] = ...,
         metadata: Optional[Mapping[str, str]] = ...,
         parameters: Optional[HumanEyeSensorParameters] = ...,
     ) -> SensorHumanEye: ...
-
-    @overload
-    def create_sensor(
-        self,
-        name: str,
-        description: str = ...,
-        feature_type: type = ...,
-        metadata: Optional[Mapping[str, str]] = ...,
-        parameters: Optional[
-            Union[
-                IrradianceSensorParameters,
-                RadianceSensorParameters,
-                CameraSensorParameters,
-                Irradiance3DSensorParameters,
-                IntensityXMPSensorParameters,
-                ImmersiveSensorParameters,
-                ObserverSensorParameters,
-                PolarIntensitySensorParameters,
-                HumanEyeSensorParameters,
-                EnergyDensity3DSensorParameters,
-            ]
-        ] = ...,
-    ) -> Union[
-        SensorCamera,
-        SensorRadiance,
-        SensorIrradiance,
-        Sensor3DIrradiance,
-        SensorXMPIntensity,
-        SensorImmersive,
-        SensorObserver,
-        SensorPolarIntensity,
-        SensorHumanEye,
-        Sensor3DEnergyDensity,
-    ]: ...
 
     def create_sensor(
         self,
@@ -1071,8 +1027,9 @@ class Project:
         -----
         Static type checkers infer the return type from ``feature_type``. For example,
         ``create_sensor(name="Cam", feature_type=SensorCamera)`` is typed as
-        :class:`~ansys.speos.core.sensor.SensorCamera`. If ``feature_type`` is passed
-        positionally or as a variable of type ``type``, the union above is returned.
+        :class:`~ansys.speos.core.sensor.SensorCamera`. A ``parameters`` object that does
+        not match ``feature_type`` is reported as a type error, as it raises a
+        ``TypeError`` at runtime.
         """
         if metadata is None:
             metadata = {}
