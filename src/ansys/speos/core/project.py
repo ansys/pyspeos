@@ -140,7 +140,7 @@ if TYPE_CHECKING:  # pragma: no cover
         FastTransmissionGathering,
     ]
 
-# Bound to feature classes so that a plain ``type`` falls back to the untyped ``find`` overload.
+# Bound to feature classes so that ``find`` only accepts Speos feature types as ``feature_type``.
 _FeatureT = TypeVar("_FeatureT", bound="_Feature")
 
 
@@ -1283,36 +1283,9 @@ class Project:
     @overload
     def find(
         self,
-        name: Literal[""],
-        name_regex: bool = ...,
-        *,
-        feature_type: type[part.Part],
-    ) -> List[part.Part]: ...
-
-    @overload
-    def find(
-        self,
         name: str,
         name_regex: bool = ...,
-        *,
-        feature_type: type[part.Part],
-    ) -> List[Union[part.Part.SubPart, body.Body, face.Face]]: ...
-
-    @overload
-    def find(
-        self,
-        name: str,
-        name_regex: bool = ...,
-        *,
-        feature_type: type[_FeatureT],
-    ) -> List[_FeatureT]: ...
-
-    @overload
-    def find(
-        self,
-        name: str,
-        name_regex: bool = ...,
-        feature_type: Optional[type] = ...,
+        feature_type: None = ...,
     ) -> List[
         Union[
             opt_prop.OptProp,
@@ -1345,6 +1318,30 @@ class Project:
             FastTransmissionGathering,
         ]
     ]: ...
+
+    @overload
+    def find(
+        self,
+        name: Literal[""],
+        name_regex: bool = ...,
+        feature_type: type[part.Part] = ...,
+    ) -> List[part.Part]: ...
+
+    @overload
+    def find(
+        self,
+        name: str,
+        name_regex: bool = ...,
+        feature_type: type[part.Part] = ...,
+    ) -> List[Union[part.Part.SubPart, body.Body, face.Face]]: ...
+
+    @overload
+    def find(
+        self,
+        name: str,
+        name_regex: bool = ...,
+        feature_type: type[_FeatureT] = ...,
+    ) -> List[_FeatureT]: ...
 
     def find(
         self,
@@ -1431,7 +1428,8 @@ class Project:
         ``List[SensorCamera]``. For ``feature_type=Part``, ``name=""`` is typed as
         ``List[Part]`` (root part), while any other name is typed as
         ``List[Union[Part.SubPart, Body, Face]]`` because the lookup starts below the
-        root part. Without ``feature_type``, the union above is returned.
+        root part. Without ``feature_type``, the union above is returned. Any other
+        ``feature_type`` than a Speos feature class is reported as a type error.
 
         Examples
         --------
