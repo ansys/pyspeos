@@ -27,7 +27,7 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 import re
-from typing import TYPE_CHECKING, List, Mapping, Optional, Union
+from typing import TYPE_CHECKING, List, Literal, Mapping, Optional, TypeVar, Union, overload
 import uuid
 import warnings
 
@@ -74,7 +74,6 @@ from ansys.speos.core.ground_plane import GroundPlane
 from ansys.speos.core.kernel import SpeosClient
 from ansys.speos.core.kernel.body import BodyLink
 from ansys.speos.core.kernel.job import ProtoJob
-from ansys.speos.core.kernel.part import ProtoPart
 from ansys.speos.core.kernel.scene import ProtoScene
 import ansys.speos.core.opt_prop as opt_prop
 import ansys.speos.core.part as part
@@ -125,6 +124,24 @@ except ImportError as err:  # pragma: no cover
 if TYPE_CHECKING:  # pragma: no cover
     from ansys.tools.visualization_interface import Plotter
     import pyvista as pv
+
+    _Feature = Union[
+        opt_prop.OptProp,
+        BaseSource,
+        BaseSensor,
+        BaseSimulation,
+        LightBox,
+        Texture3D,
+        part.Part,
+        part.Part.SubPart,
+        body.Body,
+        face.Face,
+        GroundPlane,
+        FastTransmissionGathering,
+    ]
+
+# Bound to feature classes so that ``find`` only accepts Speos feature types as ``feature_type``.
+_FeatureT = TypeVar("_FeatureT", bound="_Feature")
 
 
 class Project:
@@ -1263,6 +1280,69 @@ class Project:
         self._features.append(feature)
         return feature
 
+    @overload
+    def find(
+        self,
+        name: str,
+        name_regex: bool = ...,
+        feature_type: None = ...,
+    ) -> List[
+        Union[
+            opt_prop.OptProp,
+            SourceSurface,
+            SourceLuminaire,
+            SourceRayFile,
+            SourceThermic,
+            SourceAmbientCieStandardOvercastSky,
+            SourceAmbientNaturalLight,
+            SourceAmbientEnvironment,
+            SourceAmbientUniform,
+            SensorIrradiance,
+            SensorRadiance,
+            SensorCamera,
+            Sensor3DIrradiance,
+            SensorXMPIntensity,
+            SensorPolarIntensity,
+            Sensor3DEnergyDensity,
+            SimulationDirect,
+            SimulationInverse,
+            SimulationInteractive,
+            SimulationVirtualBSDF,
+            LightBox,
+            Texture3D,
+            part.Part,
+            body.Body,
+            face.Face,
+            part.Part.SubPart,
+            GroundPlane,
+            FastTransmissionGathering,
+        ]
+    ]: ...
+
+    @overload
+    def find(
+        self,
+        name: Literal[""],
+        name_regex: bool = ...,
+        feature_type: type[part.Part] = ...,
+    ) -> List[part.Part]: ...
+
+    @overload
+    def find(
+        self,
+        name: str,
+        name_regex: bool = ...,
+        feature_type: type[part.Part] = ...,
+    ) -> List[Union[part.Part.SubPart, body.Body, face.Face]]: ...
+
+    @overload
+    def find(
+        self,
+        name: str,
+        name_regex: bool = ...,
+        feature_type: type[_FeatureT] = ...,
+    ) -> List[_FeatureT]: ...
+
     def find(
         self,
         name: str,
@@ -1340,6 +1420,16 @@ class Project:
         ansys.speos.core.ground_plane.GroundPlane, \
         ansys.speos.core.fast_transmission_gathering.FastTransmissionGathering]]
             Found features.
+
+        Notes
+        -----
+        Static type checkers infer the element type from ``feature_type``. For example,
+        ``find(name="Camera.1", feature_type=SensorCamera)`` is typed as
+        ``List[SensorCamera]``. For ``feature_type=Part``, ``name=""`` is typed as
+        ``List[Part]`` (root part), while any other name is typed as
+        ``List[Union[Part.SubPart, Body, Face]]`` because the lookup starts below the
+        root part. Without ``feature_type``, the union above is returned. Any other
+        ``feature_type`` than a Speos feature class is reported as a type error.
 
         Examples
         --------
@@ -1931,7 +2021,7 @@ class Project:
 
     def __extract_part_mesh_info(
         self,
-        part_data: ProtoPart,
+        part_data: Union[part.Part, part.Part.SubPart],
         part_coordinate_info: RepeatedScalarFieldContainer = None,
     ) -> pv.PolyData:
         """Extract mesh data info from a part.
@@ -1940,8 +2030,8 @@ class Project:
         ----------
         speos_client : ansys.speos.core.kernel.client.SpeosClient
             The Speos instance client.
-        part_data: ansys.api.speos.part.v1.part_pb2.Part
-            Part from scene.
+        part_data: Union[ansys.speos.core.part.Part, ansys.speos.core.part.Part.SubPart]
+            Root part or sub part whose bodies are meshed.
         part_coordinate_info: RepeatedScalarFieldContainer
             message contains part coordinate info: origin, x_vector, y_vector, z_vector
 
