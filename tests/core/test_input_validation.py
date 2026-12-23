@@ -515,13 +515,7 @@ def test_observer_sensor_setters_validate_inputs(speos: Speos) -> None:
 def test_simulation_setters_validate_inputs(speos: Speos) -> None:
     """Simulation helper setters should validate input values on real backend objects."""
     project = Project(speos=speos)
-    simulation = cast(
-        SimulationDirect,
-        cast(
-            object,
-            project.create_simulation(name="Validation.Direct", feature_type=SimulationDirect),
-        ),
-    )
+    simulation = project.create_simulation(name="Validation.Direct", feature_type=SimulationDirect)
 
     with pytest.raises(TypeError, match="A scalar must be a finite number."):
         simulation.set_weight().minimum_energy_percentage = cast(Any, True)
@@ -534,15 +528,9 @@ def test_simulation_setters_validate_inputs(speos: Speos) -> None:
 def test_virtual_bsdf_sampling_setters_validate_inputs(speos: Speos) -> None:
     """Virtual BSDF sampling helpers should validate path and scalar inputs."""
     project = Project(speos=speos)
-    simulation = cast(
-        SimulationVirtualBSDF,
-        cast(
-            object,
-            project.create_simulation(
-                name="Validation.VirtualBSDF",
-                feature_type=SimulationVirtualBSDF,
-            ),
-        ),
+    simulation = project.create_simulation(
+        name="Validation.VirtualBSDF",
+        feature_type=SimulationVirtualBSDF,
     )
     adaptive = simulation.set_mode_all_characteristics().set_non_iridescence().set_anisotropic()
 
