@@ -728,7 +728,7 @@ def test_creation_errors(speos: Speos):
         p.create_sensor(name="test", feature_type=SourceSurface)
 
     with pytest.raises(TypeError, match="Requested feature"):
-        p.create_source(name="test", feature_type=SensorRadiance)
+        p.create_source(name="test", feature_type=SensorRadiance)  # ty: ignore[no-matching-overload]
 
     with pytest.raises(TypeError, match="Requested feature"):
         p.create_simulation(name="test", feature_type=SensorIrradiance)
@@ -770,49 +770,49 @@ def test_creation_errors(speos: Speos):
         )
 
     with pytest.raises(TypeError, match="SurfaceSourceParameters"):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="surface_source",
             feature_type=SourceSurface,
             parameters=IrradianceSensorParameters(),
         )
 
     with pytest.raises(TypeError, match="LuminaireSourceParameters"):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="luminaire_source",
             feature_type=SourceLuminaire,
             parameters=IrradianceSensorParameters(),
         )
 
     with pytest.raises(TypeError, match="RayFileSourceParameters"):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="rayfile_source",
             feature_type=SourceRayFile,
             parameters=IrradianceSensorParameters(),
         )
 
     with pytest.raises(TypeError, match="DisplayParameters"):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="display_source",
             feature_type=SourceDisplay,
             parameters=IrradianceSensorParameters(),
         )
 
     with pytest.raises(TypeError, match="AmbientNaturalLightParameters"):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="ambient_light",
             feature_type=SourceAmbientNaturalLight,
             parameters=IrradianceSensorParameters(),
         )
 
     with pytest.raises(TypeError, match="AmbientEnvironmentParameters"):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="ambient_light",
             feature_type=SourceAmbientEnvironment,
             parameters=IrradianceSensorParameters(),
         )
 
     with pytest.raises(TypeError, match="ThermicSourceParameters"):
-        p.create_source(
+        p.create_source(  # ty: ignore[no-matching-overload]
             name="thermic_source",
             feature_type=SourceThermic,
             parameters=IrradianceSensorParameters(),

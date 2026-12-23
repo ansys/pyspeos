@@ -188,13 +188,10 @@ def test_source_setters_validate_inputs(speos: Speos, request: pytest.FixtureReq
     luminaire_parameters = LuminaireSourceParameters()
     luminaire_parameters.intensity_file_uri = test_path / "IES_C_DETECTOR.ies"
 
-    luminaire = cast(
-        SourceLuminaire,
-        project.create_source(
-            name=f"Validation.Luminaire.{uuid.uuid4().hex}",
-            feature_type=SourceLuminaire,
-            parameters=luminaire_parameters,
-        ),
+    luminaire = project.create_source(
+        name=f"Validation.Luminaire.{uuid.uuid4().hex}",
+        feature_type=SourceLuminaire,
+        parameters=luminaire_parameters,
     )
     luminaire.commit()
     sources.append(luminaire)
@@ -205,34 +202,25 @@ def test_source_setters_validate_inputs(speos: Speos, request: pytest.FixtureReq
     with pytest.raises(TypeError, match="A scalar must be a finite number."):
         luminaire.flux.value = cast(Any, True)
 
-    surface = cast(
-        SourceSurface,
-        project.create_source(
-            name=f"Validation.Surface.{uuid.uuid4().hex}",
-            feature_type=SourceSurface,
-        ),
+    surface = project.create_source(
+        name=f"Validation.Surface.{uuid.uuid4().hex}",
+        feature_type=SourceSurface,
     )
     with pytest.raises(TypeError, match="flux_variation_file_uri must be a string or Path."):
         surface.flux_variation_file_uri = cast(Any, 12)
     with pytest.raises(TypeError, match="A scalar must be a finite number."):
         surface.relative_lag = cast(Any, "bad")
 
-    thermic = cast(
-        SourceThermic,
-        project.create_source(
-            name=f"Validation.Thermic.{uuid.uuid4().hex}",
-            feature_type=SourceThermic,
-        ),
+    thermic = project.create_source(
+        name=f"Validation.Thermic.{uuid.uuid4().hex}",
+        feature_type=SourceThermic,
     )
     with pytest.raises(TypeError, match="A scalar must be a finite number."):
         thermic.set_emissive_faces().temperature = cast(Any, True)
 
-    ambient = cast(
-        SourceAmbientUniform,
-        project.create_source(
-            name=f"Validation.Ambient.{uuid.uuid4().hex}",
-            feature_type=SourceAmbientUniform,
-        ),
+    ambient = project.create_source(
+        name=f"Validation.Ambient.{uuid.uuid4().hex}",
+        feature_type=SourceAmbientUniform,
     )
     ambient.commit()
     sources.append(ambient)
@@ -243,24 +231,18 @@ def test_source_setters_validate_inputs(speos: Speos, request: pytest.FixtureReq
     ):
         ambient.zenith_direction = cast(Any, "invalid")
 
-    natural_light = cast(
-        SourceAmbientNaturalLight,
-        project.create_source(
-            name=f"Validation.NaturalLight.{uuid.uuid4().hex}",
-            feature_type=SourceAmbientNaturalLight,
-        ),
+    natural_light = project.create_source(
+        name=f"Validation.NaturalLight.{uuid.uuid4().hex}",
+        feature_type=SourceAmbientNaturalLight,
     )
     natural_light.commit()
     sources.append(natural_light)
     with pytest.raises(TypeError, match="A scalar must be a finite number."):
         natural_light.turbidity = cast(Any, "bad")
 
-    display = cast(
-        SourceDisplay,
-        project.create_source(
-            name=f"Validation.Display.{uuid.uuid4().hex}",
-            feature_type=SourceDisplay,
-        ),
+    display = project.create_source(
+        name=f"Validation.Display.{uuid.uuid4().hex}",
+        feature_type=SourceDisplay,
     )
     with pytest.raises(TypeError, match="image_file_uri must be a string or Path."):
         display.image_file_uri = cast(Any, 123)

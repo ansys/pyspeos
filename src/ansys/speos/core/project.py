@@ -27,7 +27,7 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 import re
-from typing import TYPE_CHECKING, List, Mapping, Optional, Union
+from typing import TYPE_CHECKING, List, Mapping, Optional, Union, overload
 import uuid
 import warnings
 
@@ -426,6 +426,116 @@ class Project:
         self._features.append(feature)
         return feature
 
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceSurface] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[SurfaceSourceParameters] = ...,
+    ) -> SourceSurface: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceRayFile] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[RayFileSourceParameters] = ...,
+    ) -> SourceRayFile: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceLuminaire] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[LuminaireSourceParameters] = ...,
+    ) -> SourceLuminaire: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceThermic] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[ThermicSourceParameters] = ...,
+    ) -> SourceThermic: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceAmbientCieStandardOvercastSky] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[AmbientCieStandardOvercastSkyParameters] = ...,
+    ) -> SourceAmbientCieStandardOvercastSky: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceAmbientNaturalLight] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[AmbientNaturalLightParameters] = ...,
+    ) -> SourceAmbientNaturalLight: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceAmbientUsStandard] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[AmbientUsStandardParameters] = ...,
+    ) -> SourceAmbientUsStandard: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceAmbientEnvironment] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[AmbientEnvironmentParameters] = ...,
+    ) -> SourceAmbientEnvironment: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceAmbientUniform] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[AmbientUniformParameters] = ...,
+    ) -> SourceAmbientUniform: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceAmbientCieStandardGeneralSky] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[AmbientCieStandardGeneralSkyParameters] = ...,
+    ) -> SourceAmbientCieStandardGeneralSky: ...
+
+    @overload
+    def create_source(
+        self,
+        name: str,
+        description: str = ...,
+        feature_type: type[SourceDisplay] = ...,
+        metadata: Optional[Mapping[str, str]] = ...,
+        parameters: Optional[DisplayParameters] = ...,
+    ) -> SourceDisplay: ...
+
     def create_source(
         self,
         name: str,
@@ -508,6 +618,14 @@ class Project:
         ansys.speos.core.source.SourceDisplay, \
         ansys.speos.core.source.SourceThermic]
             Source class instance.
+
+        Notes
+        -----
+        Static type checkers infer the return type from ``feature_type``. For example,
+        ``create_source(name="Lum", feature_type=SourceLuminaire)`` is typed as
+        :class:`~ansys.speos.core.source.SourceLuminaire`. A ``parameters`` object that does
+        not match ``feature_type`` is reported as a type error, as it raises a
+        ``TypeError`` at runtime.
         """
         if metadata is None:
             metadata = {}
