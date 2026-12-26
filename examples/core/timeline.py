@@ -55,7 +55,7 @@ else:
 # This Python client connects to a server where the Speos engine
 # is running as a service. In this example, the server and
 # client are the same machine. The launch_local_speos_rpc_method can
-# be used to start a local instance of the service..
+# be used to start a local instance of the service.
 
 if USE_DOCKER:
     speos = Speos(channel=default_docker_channel(port=GRPC_PORT))

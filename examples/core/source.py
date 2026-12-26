@@ -2,7 +2,7 @@
 
 # This tutorial demonstrates how to create a source.
 #
-# There are different type of sources available: luminaire source, surface source, ray file source.
+# There are different types of sources available: luminaire source, surface source, ray file source.
 #
 # ## Prerequisites
 #
@@ -110,7 +110,7 @@ print(source1)
 
 # **Push it to the server.**
 #
-# After it is committed to the server, the mention "local: " is no more present when printing the
+# After it is committed to the server, the mention "local: " is no longer present when printing the
 # source.
 
 source1.commit()

@@ -2,7 +2,7 @@
 #
 # This tutorial demonstrates how to create a sensor.
 #
-# There are different type of sensors available: irradiance sensor, radiance sensor, camera sensor.
+# There are different types of sensors available: irradiance sensor, radiance sensor, camera sensor.
 
 # ## Prerequisites
 #
@@ -134,8 +134,8 @@ print(sensor1)
 
 # ## Push it to the server.
 #
-# Now that it is committed to the server, the mention "local: " is no more present when printing the
-# sensor.
+# Now that it is committed to the server, the mention "local: " is no longer present when printing
+# the sensor.
 
 sensor1.commit()
 print(sensor1)

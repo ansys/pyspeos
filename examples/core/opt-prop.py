@@ -110,7 +110,7 @@ print(op1)
 # ### Push it to the server.
 #
 # Now that it is committed to the server,
-# the mention "local: " is no more present when printing the optical property.
+# the mention "local: " is no longer present when printing the optical property.
 
 op1.commit()
 print(op1)
