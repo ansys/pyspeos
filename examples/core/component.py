@@ -202,7 +202,7 @@ print_lightbox_compact(lightbox)
 
 # ## Push it to the server.
 #
-# Now that it is committed to the server, the mention "local: " is no more present when printing
+# Now that it is committed to the server, the mention "local: " is no longer present when printing
 # the lightbox.
 
 lightbox.commit()
@@ -498,7 +498,7 @@ texture_3d.mapping_3d_file_uri = (
 
 # ### Push it to the server
 #
-# Once committed, the mention "local: " is no more present when printing the 3D texture.
+# Once committed, the mention "local: " is no longer present when printing the 3D texture.
 
 # +
 texture_3d.commit()
